@@ -36,6 +36,16 @@ npm test
 
 Production build output is written to `dist/`.
 
+## Deploy on Netlify
+
+The repository includes `netlify.toml` with the Angular production build command, publish directory, Node.js version, and SPA route fallback.
+
+1. Push the project to a Git provider supported by Netlify.
+2. In Netlify, choose **Add new site** → **Import an existing project** and select the repository.
+3. Keep the detected build settings from `netlify.toml`, then deploy.
+
+The elector records are bundled into the client-side JavaScript, and this app has no authentication or backend. A default Netlify site is public; anyone with access to it can inspect the shipped records. Confirm you are authorized to publish this personal data, or add access controls and a protected data service before deploying.
+
 ## Elector data
 
 The bundled records are in:
