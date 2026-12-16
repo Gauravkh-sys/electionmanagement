@@ -1,0 +1,799 @@
+<div class="app-page">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">
+        
+      </span><span>{{ title }}</span>
+    </div>
+    <!-- <div class="top-actions">
+      <button class="icon-button" title="Undo" (click)="undo()" [disabled]="!history.length">
+        ↶
+      </button>
+      <button class="icon-button" title="Redo" (click)="redo()" [disabled]="!future.length">
+        ↷
+      </button>
+      <button class="icon-button" title="Export CSV" (click)="exportCsv()">⇩</button>
+      <button class="icon-button add-icon" title="Add voter" (click)="openForm()">＋</button>
+    </div> -->
+  </header>
+
+  <main class="workspace">
+    <section class="hero">
+      <div class="hero-intro">
+        <div class="shield" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 2.5 20 5.7v5.1c0 5.1-3.4 8.8-8 10.7-4.6-1.9-8-5.6-8-10.7V5.7l8-3.2Z"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linejoin="round"
+            />
+            <path
+              d="m8.6 11.9 2.2 2.2 4.7-4.8"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <div class="hero-identity">
+          <div class="hero-badges">
+            <span class="election-pill">AC 324 • सहजनवा (सामान्य) / Sahjanwa (Gen)</span>
+            <span class="election-pill blue">PC 64 • गोरखपुर / Gorakhpur (UP)</span>
+            <span class="election-pill green">SSR Roll 2027 (Qualifying: 01-01-2027)</span>
+          </div>
+          <h1>मतदान केन्द्र प्रबन्धन प्रणाली • Polling Station Management (Hardi)</h1>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <div class="language-group">
+          <button [class.active]="language() === 'hi'" (click)="setLanguage('hi')">
+            हिन्दी + ENG
+          </button>
+          <button (click)="setLanguage('hi')">केवल हिन्दी</button>
+          <button [class.active]="language() === 'en'" (click)="setLanguage('en')">
+            English Only
+          </button>
+        </div>
+        <button class="small-button whatsapp-button" (click)="openFestivalDraft()">
+          🎉 Festival Greeting
+        </button>
+        <button class="small-button teal" (click)="openForm()">✚ Form-6 / Add Voter</button>
+        <button class="small-button export-button" (click)="exportCsv()">Export CSV</button>
+      </div>
+
+      <div class="part-summary">
+        <button
+          class="summary-card combined"
+          [class.selected]="activePart() === 'combined'"
+          [attr.aria-pressed]="activePart() === 'combined'"
+          (click)="selectPart('combined')"
+        >
+          <div class="summary-card-heading">
+            <strong>COMBINED CLUSTER • संयुक्त भाग</strong>
+            <span>1,641 Official</span>
+          </div>
+          <b>All Polling Parts (Part 205 + Part 206)</b>
+          <small>904 Male (पुरुष) • 737 Female (महिला) • PIN 273209</small>
+        </button>
+        <button
+          class="summary-card"
+          [class.selected]="activePart() === '205'"
+          [attr.aria-pressed]="activePart() === '205'"
+          (click)="selectPart('205')"
+        >
+          <div class="summary-card-heading">
+            <strong>भाग संख्या / PART 205</strong>
+            <span>898 Official</span>
+          </div>
+          <b>205 - प्रा०वि० हरदी क०नं० 1 | 205 - Primary School Hardi Room No. 1</b>
+          <small>500 Male • 398 Female • 1 Section(s)</small>
+        </button>
+        <button
+          class="summary-card"
+          [class.selected]="activePart() === '206'"
+          [attr.aria-pressed]="activePart() === '206'"
+          (click)="selectPart('206')"
+        >
+          <div class="summary-card-heading">
+            <strong>भाग संख्या / PART 206</strong>
+            <span>743 Official</span>
+          </div>
+          <b>206 - प्रा०वि० हरदी क०नं० 2 | 206 - Primary School Hardi Room No. 2</b>
+          <small>404 Male • 339 Female • 4 Section(s)</small>
+        </button>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <article>
+        <div class="stat-heading">
+          <span>OFFICIAL ROLL / LOADED SAMPLE</span><i class="live-dot"></i>
+        </div>
+        <strong>{{ partElectors().length | number }}</strong>
+        <small class="stat-note">({{ partElectors().length }} active in directory)</small>
+        <p>
+          Male: {{ maleCount() }} • Female: {{ femaleCount() }} • Third: {{ thirdGenderCount() }}
+        </p>
+      </article>
+      <article>
+        <div class="stat-heading">
+          <span>POLL DAY TURNOUT (मतदान)</span><em class="percent">47%</em>
+        </div>
+        <strong class="green-text">15 <small class="stat-note">of 32 tracked voters</small></strong>
+        <div class="progress"><i></i></div>
+      </article>
+      <article>
+        <div class="stat-heading">
+          <span>BLO VERIFIED / PENDING</span><em class="ready">Slip Ready</em>
+        </div>
+        <strong class="orange-text"
+          >7 <small class="stat-note">Verified</small><b class="stat-divider">|</b> 9
+          <small class="stat-note">Not Voted</small></strong
+        >
+        <p>Absent/Shifted: <b class="red-text">1</b></p>
+      </article>
+      <article>
+        <div class="stat-heading">
+          <span>2003 ROLL AUDIT<br />MATCHES</span><em class="audit-pill">AC 171→324</em>
+        </div>
+        <strong class="purple-text"
+          >{{ auditMatches().length }}
+          <small class="stat-note">EPIC-verified legacy electors</small></strong
+        >
+        <p>
+          Households Grouped: <b>{{ householdRows().length }}</b>
+        </p>
+        <p>
+          Missing EPIC: <b>{{ auditMissingEpic().length }}</b>
+        </p>
+      </article>
+    </section>
+
+    <nav class="tabs" aria-label="Application sections">
+      <button [class.active]="activeTab() === 'roll'" (click)="setTab('roll')">
+        1. Elector Roll &amp; Booth Slips ({{ filteredElectors().length }})
+      </button>
+      <button [class.active]="activeTab() === 'households'" (click)="setTab('households')">
+        2. Family / House Directory ({{ householdRows().length }})
+      </button>
+      <button [class.active]="activeTab() === 'audit'" (click)="setTab('audit')">
+        3. 2003 vs 2027 Roll Audit ({{ auditMatches().length }})
+      </button>
+      <button [class.active]="activeTab() === 'sections'" (click)="setTab('sections')">
+        4. Section &amp; Demographic Analytics
+      </button>
+    </nav>
+
+    @if (activeTab() === 'roll') {
+      <section class="filter-panel">
+        <div class="filter-row">
+          <label>
+            Search Name / Relative / EPIC / House
+            <input
+              [ngModel]="searchText()"
+              (ngModelChange)="setSearch($event)"
+              placeholder="e.g., गीता, Gaurav, RHV1711340, 36..."
+            />
+          </label>
+          <label
+            >Section (अनुभाग)
+            <select [ngModel]="sectionFilter()" (ngModelChange)="setSection($event)">
+              <option value="All">All Sections</option>
+              @for (section of sections(); track section) {
+                <option [value]="section">{{ sectionLabel(section) }}</option>
+              }
+            </select>
+          </label>
+          <label
+            >Gender (लिंग)
+            <select [ngModel]="genderFilter()" (ngModelChange)="setGender($event)">
+              <option value="All">All Genders</option>
+              <option value="M">Male</option>
+              <option value="F">Female</option>
+              <option value="T">Third Gender</option>
+            </select>
+          </label>
+          <label
+            >Age Group (आयुवर्ग)
+            <select [ngModel]="ageFilter()" (ngModelChange)="setAge($event)">
+              <option value="All">All Ages</option>
+              <option value="18-29">18-29</option>
+              <option value="30-49">30-49</option>
+              <option value="50-69">50-69</option>
+              <option value="70+">70+</option>
+            </select>
+          </label>
+          <label
+            >Voting Status
+            <select [ngModel]="statusFilter()" (ngModelChange)="setStatus($event)">
+              <option value="All">All Statuses</option>
+              @for (status of statusOptions; track status) {
+                <option [value]="status">{{ statusLabel(status) }}</option>
+              }
+            </select>
+          </label>
+        </div>
+        <div class="sort-row">
+          <span>Sort Order:</span>
+          <button [class.active]="sortMode() === 'house'" (click)="setSort('house')">
+            House No (0, 1, 2, 3... 36क, 36ख)
+          </button>
+          <span>•</span>
+          <button [class.active]="sortMode() === 'serial'" (click)="setSort('serial')">
+            Roll Serial No (क्र.संख्या)
+          </button>
+          <button class="reset-button" (click)="resetFilters()">Reset Filters</button>
+        </div>
+      </section>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>PART / S.NO</th>
+              <th>HOUSE<br />NO.</th>
+              <th>ELECTOR NAME<br />(निर्वाचक का नाम)</th>
+              <th>RELATION &amp;<br />RELATIVE (सम्बन्धी)</th>
+              <th>SEX / AGE</th>
+              <th>EPIC CARD NO</th>
+              <th>POLL STATUS</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (elector of pagedElectors(); track elector.id) {
+              <tr [class.voted-row]="isVoted(elector)">
+                <td>
+                  <span class="part-tag"
+                    >P-{{ elector.partNumber }}<small>{{ elector.sectionId }}-हरदी</small></span
+                  ><b>#{{ elector.serialNo }}</b>
+                </td>
+                <td>
+                  <span class="house-tag">{{ elector.houseNo || '-' }}</span>
+                </td>
+                <td>
+                  <div class="elector-name-cell">
+                    <span class="initial-avatar" aria-hidden="true">
+                      {{ electorInitials(elector.nameEn) }}
+                    </span>
+                    <div class="elector-name-details">
+                      <strong>{{ elector.nameHi }}</strong>
+                      <small>{{ elector.nameEn }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span
+                    >{{
+                      elector.relation === 'F' ? 'पिता' : elector.relation === 'H' ? 'पति' : 'अन्य'
+                    }}
+                    &nbsp;{{ elector.relativeNameHi }}</span
+                  ><small>{{ elector.relativeNameEn }}</small>
+                </td>
+                <td>
+                  <span class="gender-chip">{{ elector.gender }}</span><strong class="age-text"
+                    >{{ elector.age }} yrs</strong
+                  >
+                </td>
+                <td>{{ elector.epicNo || '-' }}</td>
+                <td>
+                  <select
+                    class="status-select"
+                    [ngModel]="elector.status"
+                    (ngModelChange)="changeStatus(elector, $event)"
+                  >
+                    @for (status of statusOptions; track status) {
+                      <option [value]="status">{{ statusLabel(status) }}</option>
+                    }
+                  </select>
+                </td>
+                <td>
+                  <button class="table-button" (click)="openSlip(elector)">
+                    मतदाता पर्ची / Slip</button
+                  ><button
+                    class="table-button mark"
+                    [class.confirmed]="isVoted(elector)"
+                    (click)="markVoted(elector)"
+                  >
+                    {{ isVoted(elector) ? 'Voted ✓' : 'Mark Voted' }}
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="empty-row">No electors match the selected filters.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span
+          >Showing {{ filteredElectors().length ? (currentPage() - 1) * pageSize + 1 : 0 }}–{{
+            currentPage() * pageSize > filteredElectors().length
+              ? filteredElectors().length
+              : currentPage() * pageSize
+          }}
+          of {{ filteredElectors().length }}</span
+        >
+        <button (click)="previousPage()" [disabled]="currentPage() === 1">Previous</button
+        ><strong>Page {{ currentPage() }} / {{ totalPages() }}</strong
+        ><button (click)="nextPage()" [disabled]="currentPage() === totalPages()">Next</button>
+      </div>
+    }
+
+    @if (activeTab() === 'households') {
+      <section class="card-grid households">
+        @for (household of householdRows(); track household.key) {
+          <article class="house-card">
+            <div class="house-card-heading">
+              <div class="house-details">
+                <div class="house-meta">
+                  <strong class="house-number">House #{{ household.houseNo }}</strong>
+                  <span class="house-part">Part {{ household.partNumber }}</span>
+                </div>
+                <small class="house-section">{{ household.sectionId }}-हरदी</small>
+              </div>
+              <span class="house-voted-count">
+                {{ householdVotedCount(household) }} / {{ household.electors.length }} Voted
+              </span>
+            </div>
+            <div class="house-members">
+              @for (elector of household.electors; track elector.id) {
+                <div class="house-member">
+                  <span class="initial-avatar" aria-hidden="true">
+                    {{ electorInitials(elector.nameEn) }}
+                  </span>
+                  <div class="house-member-info">
+                    <div class="house-member-title">
+                      <strong>#{{ elector.serialNo }} • {{ elector.nameHi }}</strong>
+                      @if (hasWhatsAppNumber(elector.mobileNo)) {
+                        <button
+                          class="btn btn-success btn-sm p-0 whatsapp-icon-button"
+                          type="button"
+                          [attr.aria-label]="'WhatsApp greeting for ' + elector.nameEn"
+                          title="Send a one-to-one WhatsApp greeting"
+                          (click)="openHouseholdGreeting(elector)"
+                        >
+                          <i class="bi bi-whatsapp" aria-hidden="true"></i>
+                        </button>
+                      }
+                    </div>
+                    <span class="house-member-en">({{ elector.nameEn }})</span>
+                    <small>
+                      {{
+                        elector.gender === 'M'
+                          ? 'Male'
+                          : elector.gender === 'F'
+                            ? 'Female'
+                            : 'Third'
+                      }}, {{ elector.age }} yrs • {{ elector.epicNo || 'EPIC unavailable' }}
+                    </small>
+                  </div>
+                  <span
+                    class="house-status"
+                    [class.status-voted]="elector.status === 'voted'"
+                    [class.status-confirmed]="elector.status === 'confirmed'"
+                    [class.status-pending]="elector.status === 'unverified'"
+                  >
+                    {{ householdStatusLabel(elector) }}
+                  </span>
+                </div>
+              }
+            </div>
+            <button
+              class="household-vote-button"
+              [disabled]="householdVotedCount(household) === household.electors.length"
+              (click)="markHouseholdVoted(household)"
+            >
+              {{
+                householdVotedCount(household) === household.electors.length
+                  ? 'Household Voted ✓'
+                  : 'Mark Entire Household Voted'
+              }}
+            </button>
+          </article>
+        }
+      </section>
+    }
+
+    @if (activeTab() === 'audit') {
+      <section class="audit-panel">
+        <header class="audit-panel-header">
+          <div>
+            <h2>2003 (AC 171 Part 158) vs. 2027 (AC 324 {{ scopeLabel() }}) EPIC Audit</h2>
+            <p>
+              Tracks 24-year electoral roll continuity, expected age progression, house migration,
+              and possible part shifts.
+            </p>
+          </div>
+          <span class="audit-match-count">
+            {{ auditMatches().length }} Verified Cross-Roll Records
+          </span>
+        </header>
+        <article class="audit-table">
+          <table>
+            <thead>
+              <tr>
+                <th>EPIC Card No</th>
+                <th>2003 Roll (Part 158)</th>
+                <th>2027 Roll (Part {{ activePart() === 'combined' ? '205/206' : activePart() }})</th>
+                <th>Age Progression</th>
+                <th>House Migration</th>
+                <th>Audit Flag</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (match of auditMatches(); track match.id) {
+                <tr>
+                  <td class="audit-epic">{{ match.currentElector.epicNo }}</td>
+                  <td>
+                    <strong class="audit-person">
+                      S.No #{{ match.legacyElector.serialNo }} • {{ match.legacyElector.nameHi }}
+                    </strong>
+                    <small class="audit-detail">
+                      {{ match.legacyElector.nameEn }} • House #{{
+                        match.legacyElector.houseNo || '—'
+                      }}
+                      • Age {{ match.age2003 }}
+                    </small>
+                  </td>
+                  <td>
+                    <strong class="audit-person">
+                      Part {{ match.currentElector.partNumber }} #{{
+                        match.currentElector.serialNo
+                      }}
+                      • {{ match.currentElector.nameHi }}
+                    </strong>
+                    <small class="audit-detail">
+                      {{ match.currentElector.nameEn }} • House #{{
+                        match.currentElector.houseNo || '—'
+                      }}
+                      • Age {{ match.age2027 }}
+                    </small>
+                  </td>
+                  <td>
+                    <strong class="audit-age">{{ match.age2003 }} → {{ match.age2027 }}</strong>
+                    <small class="audit-detail">
+                      {{ match.ageGapYears > 0 ? '+' : '' }}{{ match.ageGapYears }} yrs
+                    </small>
+                  </td>
+                  <td class="audit-house">
+                    H#{{ match.legacyElector.houseNo || '—' }} →
+                    H#{{ match.currentElector.houseNo || '—' }}
+                  </td>
+                  <td>
+                    <span
+                      class="audit-flag"
+                      [class.consistent]="match.ageGapValid && !match.houseNoChanged"
+                      [class.review]="!match.ageGapValid || match.houseNoChanged"
+                    >
+                      {{ auditFlagLabel(match) }}
+                    </span>
+                  </td>
+                </tr>
+              }
+              @empty {
+                <tr>
+                  <td class="audit-empty" colspan="6">
+                    No EPIC-matched records are available for this polling part.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </article>
+      </section>
+    }
+
+    @if (activeTab() === 'sections') {
+      <section class="analytics-grid">
+        <article class="analytics-panel section-breakdown">
+          <header class="analytics-panel-heading">
+            <h2>Section-Wise Elector &amp; Turnout Breakdown</h2>
+            <p>Distribution across revenue villages and tolas in {{ scopeLabel() }}</p>
+          </header>
+          <div class="section-breakdown-list">
+            @for (section of sectionStats(); track section.key) {
+              <article class="section-stat-row">
+                <div class="section-stat-heading">
+                  <strong>Part {{ section.partNumber }} • {{ sectionLabel(section.sectionId) }}</strong>
+                  <strong>{{ section.total | number }} Voters</strong>
+                </div>
+                <div class="section-stat-details">
+                  <span>Male: {{ section.male | number }} • Female: {{ section.female | number }}</span>
+                  <strong>Voted: {{ section.voted | number }} ({{ section.turnoutPercent }}%)</strong>
+                </div>
+                <div
+                  class="section-turnout-track"
+                  role="progressbar"
+                  [attr.aria-valuenow]="section.turnoutPercent"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-label]="'Turnout for Part ' + section.partNumber + ', section ' + section.sectionId"
+                >
+                  <i [style.width.%]="section.turnoutPercent"></i>
+                </div>
+              </article>
+            } @empty {
+              <p class="analytics-empty">No section records are available for this polling part.</p>
+            }
+          </div>
+        </article>
+
+        <article class="analytics-panel age-cohort-panel">
+          <header class="analytics-panel-heading">
+            <h2>Age Cohort Demographics (As of 01-01-2027)</h2>
+            <p>First-time voters (18–25) vs. working-age and senior citizens</p>
+          </header>
+          <div class="age-cohort-list">
+            @for (cohort of ageCohorts(); track cohort.id) {
+              <div class="age-cohort-row">
+                <div class="age-cohort-heading">
+                  <span>{{ cohort.label }}</span>
+                  <strong>{{ cohort.count | number }} Voters ({{ cohort.percentage }}%)</strong>
+                </div>
+                <div
+                  class="age-cohort-track"
+                  role="progressbar"
+                  [attr.aria-valuenow]="cohort.percentage"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-label]="cohort.label"
+                >
+                  <i
+                    [style.width.%]="cohort.percentage"
+                    [style.background-color]="cohort.color"
+                  ></i>
+                </div>
+              </div>
+            }
+          </div>
+        </article>
+      </section>
+    }
+  </main>
+</div>
+
+@if (formOpen) {
+  <div class="dialog-backdrop" (click)="closeForm()">
+    <section class="app-modal form-modal" (click)="$event.stopPropagation()">
+      <header>
+        <h2>Form-6 • New Elector Registration (नया मतदाता जोड़ें)</h2>
+        <button
+        type="button"
+        [disabled]="true"
+        (click)="closeForm()"
+        class="opacity-40 cursor-not-allowed">
+        ×
+      </button>
+      </header>
+      <div class="form-grid">
+        <label
+          >Part Number (भाग संख्या)<select
+            [ngModel]="formPart"
+            (ngModelChange)="setFormPart($event)"
+            [disabled]="activePart() !== 'combined'"
+          >
+            <option value="205">Part 205</option>
+            <option value="206">Part 206</option>
+          </select></label
+        >
+        <label
+          >House No (मकान संख्या)<input [(ngModel)]="formVoter.houseNo" placeholder="e.g., 53 or 36क"
+        /></label>
+        <label
+          >Voter Name (Hindi) *<input [(ngModel)]="formVoter.nameHi" placeholder="उदा. राजेश कुमार"
+        /></label>
+        <label
+          >Voter Name (English) *<input
+            [(ngModel)]="formVoter.nameEn"
+            placeholder="e.g., Rajesh Kumar"
+        /></label>
+        <label
+          >Relation &amp; Relative (Hindi)<select [(ngModel)]="formVoter.relation">
+            <option value="F">पिता / Father</option>
+            <option value="H">पति / Husband</option>
+            <option value="O">अन्य / Other</option>
+          </select></label
+        >
+        <label
+          >Relative Name (English)<input
+            [(ngModel)]="formVoter.relativeNameEn"
+            placeholder="e.g., Ramprasad"
+        /></label>
+        <label
+          >Relative Name (Hindi)<input
+            [(ngModel)]="formVoter.relativeNameHi"
+            placeholder="उदा. रामप्रसाद"
+        /></label>
+        <label
+          >Gender &amp; Age (18+)
+          <div class="inline-fields">
+            <select [(ngModel)]="formVoter.gender">
+              <option value="M">Male</option>
+              <option value="F">Female</option>
+              <option value="T">Third Gender</option></select
+            ><input type="number" min="18" max="120" [(ngModel)]="formVoter.age" /></div
+        ></label>
+        <label
+          >EPIC Card No<input [(ngModel)]="formVoter.epicNo" placeholder="e.g., RHV3400125"
+        /></label>
+      </div>
+      @if (saveMessage) {
+        <p class="save-message">{{ saveMessage }}</p>
+      }
+      <footer>
+        <button class="cancel" (click)="closeForm()">Cancel</button
+        ><button class="save" (click)="saveNewVoter()">Save to Electoral Roll</button>
+      </footer>
+    </section>
+  </div>
+}
+
+@if (slipOpen && selectedSlip) {
+  <div class="dialog-backdrop" (click)="closeSlip()">
+    <section class="app-modal slip-modal" (click)="$event.stopPropagation()">
+      <header>
+        <h2>मतदाता पर्ची / Booth Slip</h2>
+        <button (click)="closeSlip()">×</button>
+      </header>
+      <div class="slip">
+        <div class="slip-header">मतदाता पर्ची • Voter Slip </div>
+        <h3>मतदाता सहायता पर्ची / Voter Assistance Slip</h3>
+        <div class="slip-grid">
+          <span>नाम / Name</span>
+          <div class="slip-voter">
+            <span class="initial-avatar" aria-hidden="true">
+              {{ electorInitials(selectedSlip.nameEn) }}
+            </span>
+            <div class="slip-voter-name">
+              <strong>{{ selectedSlip.nameHi }}</strong>
+              <small>{{ selectedSlip.nameEn }}</small>
+            </div>
+          </div>
+          <span>मतदाता क्रमांक / Serial</span
+          ><strong>{{ selectedSlip.serialNo }}</strong
+          ><span>भाग / Part</span><strong>{{ selectedSlip.partNumber }}</strong
+          ><span>मकान / House</span><strong>{{ selectedSlip.houseNo }}</strong
+          ><span>EPIC</span><strong>{{ selectedSlip.epicNo || '-' }}</strong
+          ><span>अंश / Section</span><strong>{{ selectedSlip.sectionId }}</strong>
+        </div>
+      </div>
+      <footer>
+        <button class="cancel" (click)="closeSlip()">Close</button
+        ><button class="save" (click)="printSlip()">Print Slip</button>
+      </footer>
+    </section>
+  </div>
+}
+
+@if (festivalDraftOpen) {
+  <div class="dialog-backdrop" (click)="closeFestivalDraft()">
+    <section
+      class="app-modal festival-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="festival-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header>
+        <h2 id="festival-modal-title">Festival Greeting • WhatsApp</h2>
+        <button type="button" aria-label="Close festival greeting" (click)="closeFestivalDraft()">
+          ×
+        </button>
+      </header>
+      <div class="form-grid festival-draft-content">
+        <div>
+          <strong>Draft only — WhatsApp delivery is not connected.</strong>
+          <p>
+            No messages are sent and no voter-roll records are used as recipients. Connect an
+            approved WhatsApp Business backend before sending.
+          </p>
+        </div>
+        <p>
+          <strong>Recipients:</strong> 0 opted-in contacts configured. Only manually added contacts
+          with explicit WhatsApp consent may be included.
+        </p>
+        <label>
+          Festival name
+          <input
+            [(ngModel)]="festivalName"
+            placeholder="e.g. Diwali / दीपावली"
+            autocomplete="off"
+          />
+        </label>
+        <label>
+          Greeting message
+          <textarea [(ngModel)]="festivalMessage" rows="5"></textarea>
+        </label>
+        <div class="festival-preview">
+          <strong>Preview</strong>
+          <pre>{{ festivalPreview() }}</pre>
+        </div>
+        @if (festivalCopyStatus) {
+          <p class="save-message" role="status">{{ festivalCopyStatus }}</p>
+        }
+      </div>
+      <footer>
+        <button class="cancel" type="button" (click)="closeFestivalDraft()">Close</button>
+        <button class="save" type="button" (click)="copyFestivalDraft()">Copy draft</button>
+        <button class="festival-send-disabled" type="button" disabled>
+          Send via WhatsApp
+        </button>
+      </footer>
+    </section>
+  </div>
+}
+
+@if (greetingElector) {
+  <div class="dialog-backdrop" (click)="closeHouseholdGreeting()">
+    <section
+      class="app-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="whatsapp-greeting-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header>
+        <h2 id="whatsapp-greeting-title">WhatsApp Greeting • {{ greetingElector.nameEn }}</h2>
+        <button type="button" aria-label="Close WhatsApp greeting" (click)="closeHouseholdGreeting()">
+          ×
+        </button>
+      </header>
+      <div class="form-grid">
+        <p>
+          Mobile: <strong>{{ greetingElector.mobileNo }}</strong>
+        </p>
+        <label>
+          Festival name
+          <input [(ngModel)]="greetingFestival" placeholder="e.g. Diwali / दीपावली" />
+        </label>
+        <label>
+          Greeting message
+          <textarea [(ngModel)]="greetingMessage" rows="5"></textarea>
+        </label>
+        <div class="form-check">
+          <input
+            id="whatsapp-consent"
+            class="form-check-input"
+            type="checkbox"
+            [(ngModel)]="greetingOptIn"
+          />
+          <label class="form-check-label" for="whatsapp-consent">
+            I confirm this person explicitly opted in to WhatsApp greetings.
+          </label>
+        </div>
+        <p>
+          Consent is saved in this browser only (not encrypted or synced). WhatsApp opens with a
+          draft; review it and press Send there.
+        </p>
+        <div>
+          <strong>Preview</strong>
+          <pre>{{ householdGreetingPreview() }}</pre>
+        </div>
+        @if (greetingStatus) {
+          <p class="save-message" role="status">{{ greetingStatus }}</p>
+        }
+      </div>
+      <footer>
+        @if (greetingConsentSaved) {
+          <button class="cancel" type="button" (click)="revokeWhatsAppConsent()">
+            Revoke saved consent
+          </button>
+        }
+        <button class="cancel" type="button" (click)="closeHouseholdGreeting()">Close</button>
+        <button
+          class="save"
+          type="button"
+          [disabled]="!canOpenWhatsAppGreeting()"
+          (click)="openWhatsAppGreeting()"
+        >
+          {{ greetingConsentSaved ? 'Open WhatsApp' : 'Confirm & open WhatsApp' }}
+        </button>
+      </footer>
+    </section>
+  </div>
+}
