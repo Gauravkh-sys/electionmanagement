@@ -500,7 +500,7 @@ export const PART_206_ELECTORS: Elector[] = [
     serialNo: 30,
     houseNo: '53',
     nameHi: 'कृष्ण मोहन',
-    nameEn: 'Krishn Mohan',
+    nameEn: 'Krishna Mohan',
     relativeNameHi: 'कृपा शंकर',
     relativeNameEn: 'Kripa Shankar',
     relation: 'F',
@@ -12631,5 +12631,5 @@ export const PART_206_ELECTORS: Elector[] = [
     sectionId: '4',
     status: 'unverified',
     mobileNo: null,
-  },
+  }
 ];
