@@ -7,10 +7,35 @@ import { PART_206_ELECTORS } from './data/part-206.data';
 import { Elector, Gender, VoterStatus } from './core/models/elector.model';
 import { ElectorAuditMatch, LegacyElectorRecord } from './core/models/audit.model';
 
-type Language = 'hi' | 'en';
+type Language = 'bi' | 'hi' | 'en';
 type SortMode = 'serial' | 'house';
 type AppTab = 'roll' | 'households' | 'audit' | 'sections';
 type ActivePart = 'combined' | '205' | '206';
+type StatusFilter = 'all' | 'Not Voted' | 'Voted' | 'BLO Verified' | 'Absent/Shifted';
+
+const DEFAULT_FESTIVAL_GREETING_HI =
+  'प्रिय {{name}}, आपको और आपके परिवार को {{festival}} की हार्दिक शुभकामनाएँ!';
+const DEFAULT_FESTIVAL_GREETING_EN =
+  'Dear {{name}}, wishing you and your family a joyful {{festival}}!';
+const DEFAULT_FESTIVAL_GREETING: Record<Language, string> = {
+  bi: `${DEFAULT_FESTIVAL_GREETING_HI}\n${DEFAULT_FESTIVAL_GREETING_EN}`,
+  hi: DEFAULT_FESTIVAL_GREETING_HI,
+  en: DEFAULT_FESTIVAL_GREETING_EN,
+};
+
+const STATUS_FILTER_STATUSES: Record<Exclude<StatusFilter, 'all'>, VoterStatus[]> = {
+  'Not Voted': ['unverified', 'deceased', 'duplicate'],
+  Voted: ['voted'],
+  'BLO Verified': ['confirmed'],
+  'Absent/Shifted': ['shifted'],
+};
+
+const STATUS_FILTER_DEFAULT_STATUS: Record<Exclude<StatusFilter, 'all'>, VoterStatus> = {
+  'Not Voted': 'unverified',
+  Voted: 'voted',
+  'BLO Verified': 'confirmed',
+  'Absent/Shifted': 'shifted',
+};
 
 interface HouseholdRow {
   key: string;
@@ -58,15 +83,14 @@ function isWhatsAppConsent(value: unknown): value is WhatsAppConsent {
   styleUrl: './app.css',
 })
 export class App {
-  protected readonly title = 'Election & Polling Station Management';
-  protected readonly language = signal<Language>('hi');
+  protected readonly language = signal<Language>('bi');
   protected readonly activePart = signal<ActivePart>('combined');
   protected readonly activeTab = signal<AppTab>('roll');
   protected readonly searchText = signal('');
   protected readonly sectionFilter = signal('All');
   protected readonly genderFilter = signal('All');
   protected readonly ageFilter = signal('All');
-  protected readonly statusFilter = signal('All');
+  protected readonly statusFilter = signal<StatusFilter>('all');
   protected readonly sortMode = signal<SortMode>('serial');
   protected readonly currentPage = signal(1);
   protected readonly pageSize = 20;
@@ -79,29 +103,18 @@ export class App {
   protected future: Elector[][] = [];
 
   protected readonly legacyRecords: LegacyElectorRecord[] = LEGACY_2003_ELECTORS;
-  protected readonly statusOptions: VoterStatus[] = [
-    'unverified',
-    'confirmed',
-    'voted',
-    'shifted',
-    'deceased',
-    'duplicate',
+  protected readonly statusFilterOptions: Exclude<StatusFilter, 'all'>[] = [
+    'Not Voted',
+    'Voted',
+    'BLO Verified',
+    'Absent/Shifted',
   ];
 
-  protected readonly statusLabels: Record<VoterStatus, { hi: string; en: string }> = {
-    unverified: { hi: 'असत्यापित', en: 'Unverified' },
-    confirmed: { hi: 'सत्यापित', en: 'Confirmed' },
-    voted: { hi: 'मतदान किया', en: 'Voted' },
-    shifted: { hi: 'स्थानांतरित', en: 'Shifted' },
-    deceased: { hi: 'मृत', en: 'Deceased' },
-    duplicate: { hi: 'डुप्लीकेट', en: 'Duplicate' },
-  };
-
   protected readonly sectionLabels: Record<string, string> = {
-    '1': '1–हरदी (1–Hardi)',
-    '2': '2–अमौली (2–Amauli)',
-    '3': '3–हरदी धर्मदादी टोला (3–Hardi Dharmdadi Tola)',
-    '4': '4–हरदी बेलवातर टोला (4–Hardi Belwatar Tola)',
+    '1': '1–हरदी|1–Hardi',
+    '2': '2–अमौली|2–Amauli',
+    '3': '3–हरदी धर्मदादी टोला|3–Hardi Dharmdadi Tola',
+    '4': '4–हरदी बेलवातर टोला|4–Hardi Belwatar Tola',
   };
 
   protected readonly partElectors = computed(() => {
@@ -141,7 +154,9 @@ export class App {
       const matchesSection =
         this.sectionFilter() === 'All' || elector.sectionId === this.sectionFilter();
       const matchesGender = this.genderFilter() === 'All' || elector.gender === this.genderFilter();
-      const matchesStatus = this.statusFilter() === 'All' || elector.status === this.statusFilter();
+      const selectedStatus = this.statusFilter();
+      const matchesStatus =
+        selectedStatus === 'all' || STATUS_FILTER_STATUSES[selectedStatus].includes(elector.status);
       let matchesAge = true;
       if (this.ageFilter() === '18-29') matchesAge = elector.age >= 18 && elector.age <= 29;
       if (this.ageFilter() === '30-49') matchesAge = elector.age >= 30 && elector.age <= 49;
@@ -299,25 +314,29 @@ export class App {
     const cohorts = [
       {
         id: 'young',
-        label: '18–25 Years (Young / First-Time Voters)',
+        labelHi: '18–25 वर्ष (युवा / पहली बार मतदान करने वाले)',
+        labelEn: '18–25 Years (Young / First-Time Voters)',
         color: '#0ea5e9',
         includes: (age: number) => age >= 18 && age <= 25,
       },
       {
         id: 'working',
-        label: '26–40 Years (Youth & Working Cohort)',
+        labelHi: '26–40 वर्ष (युवा और कार्यशील आयु वर्ग)',
+        labelEn: '26–40 Years (Youth & Working Cohort)',
         color: '#5145e5',
         includes: (age: number) => age >= 26 && age <= 40,
       },
       {
         id: 'middle',
-        label: '41–59 Years (Middle-Age Cohort)',
+        labelHi: '41–59 वर्ष (मध्यम आयु वर्ग)',
+        labelEn: '41–59 Years (Middle-Age Cohort)',
         color: '#f59e0b',
         includes: (age: number) => age >= 41 && age <= 59,
       },
       {
         id: 'senior',
-        label: '60+ Years (Senior Citizens / वरिष्ठ नागरिक)',
+        labelHi: '60+ वर्ष (वरिष्ठ नागरिक)',
+        labelEn: '60+ Years (Senior Citizens)',
         color: '#059669',
         includes: (age: number) => age >= 60,
       },
@@ -326,7 +345,9 @@ export class App {
     return cohorts.map(({ includes, ...cohort }) => {
       const count = electors.filter((elector) => includes(elector.age)).length;
       return {
-        ...cohort,
+        id: cohort.id,
+        label: this.text(cohort.labelHi, cohort.labelEn),
+        color: cohort.color,
         count,
         percentage: electors.length ? Math.round((count / electors.length) * 100) : 0,
       };
@@ -340,8 +361,7 @@ export class App {
   protected selectedSlip: Elector | null = null;
   protected saveMessage = '';
   protected festivalName = '';
-  protected festivalMessage =
-    'Dear {{name}}, wishing you and your family a joyful {{festival}}!\nप्रिय {{name}}, आपको और आपके परिवार को {{festival}} की हार्दिक शुभकामनाएँ!';
+  protected festivalMessage = DEFAULT_FESTIVAL_GREETING.bi;
   protected festivalCopyStatus = '';
   protected greetingFestival = '';
   protected greetingMessage = '';
@@ -371,7 +391,26 @@ export class App {
   }
 
   protected setLanguage(language: Language): void {
+    if (this.language() === language) return;
+    const festivalMessageIsDefault = Object.values(DEFAULT_FESTIVAL_GREETING).includes(
+      this.festivalMessage,
+    );
+    const greetingMessageIsDefault = Object.values(DEFAULT_FESTIVAL_GREETING).includes(
+      this.greetingMessage,
+    );
     this.language.set(language);
+    if (festivalMessageIsDefault) this.festivalMessage = DEFAULT_FESTIVAL_GREETING[language];
+    if (greetingMessageIsDefault) this.greetingMessage = DEFAULT_FESTIVAL_GREETING[language];
+    document.documentElement.lang = language === 'en' ? 'en' : 'hi';
+    document.title = this.text('मतदान केन्द्र प्रबन्धन', 'Polling Station Management');
+  }
+
+  protected text(hindi: string, english: string): string {
+    if (this.language() === 'hi') return hindi || english;
+    if (this.language() === 'en') return english || hindi;
+    if (!hindi) return english;
+    if (!english || hindi === english) return hindi;
+    return `${hindi} / ${english}`;
   }
 
   protected setTab(tab: AppTab): void {
@@ -417,7 +456,12 @@ export class App {
 
   protected householdGreetingPreview(): string {
     return this.greetingMessage
-      .replace(/\{\{name\}\}/g, this.greetingElector?.nameEn ?? '[name]')
+      .replace(
+        /\{\{name\}\}/g,
+        this.greetingElector
+          ? this.text(this.greetingElector.nameHi, this.greetingElector.nameEn)
+          : '[name]',
+      )
       .replace(/\{\{festival\}\}/g, this.greetingFestival.trim() || '[festival]');
   }
 
@@ -435,15 +479,24 @@ export class App {
     const elector = this.greetingElector;
     const phone = this.normalizeWhatsAppPhone(elector?.mobileNo);
     if (!elector || !phone) {
-      this.greetingStatus = 'A valid mobile number is not available for this elector.';
+      this.greetingStatus = this.text(
+        'इस मतदाता के लिए मान्य मोबाइल नंबर उपलब्ध नहीं है।',
+        'A valid mobile number is not available for this elector.',
+      );
       return;
     }
     if (!this.greetingOptIn) {
-      this.greetingStatus = 'Confirm the elector opted in before opening WhatsApp.';
+      this.greetingStatus = this.text(
+        'WhatsApp खोलने से पहले पुष्टि करें कि मतदाता ने सहमति दी है।',
+        'Confirm the elector opted in before opening WhatsApp.',
+      );
       return;
     }
     if (!this.greetingFestival.trim() || !this.greetingMessage.trim()) {
-      this.greetingStatus = 'Enter a festival and greeting message first.';
+      this.greetingStatus = this.text(
+        'पहले त्योहार और शुभकामना संदेश दर्ज करें।',
+        'Enter a festival and greeting message first.',
+      );
       return;
     }
 
@@ -460,7 +513,10 @@ export class App {
       );
     } catch (error) {
       console.error('Unable to save WhatsApp consent in local storage.', error);
-      this.greetingStatus = 'Consent could not be saved in this browser; WhatsApp was not opened.';
+      this.greetingStatus = this.text(
+        'इस ब्राउज़र में सहमति सहेजी नहीं जा सकी; WhatsApp नहीं खोला गया।',
+        'Consent could not be saved in this browser; WhatsApp was not opened.',
+      );
       return;
     }
 
@@ -469,13 +525,18 @@ export class App {
     const url = `https://wa.me/${phone}?text=${encodeURIComponent(this.householdGreetingPreview())}`;
     const whatsappWindow = window.open(url, '_blank');
     if (!whatsappWindow) {
-      this.greetingStatus =
-        'Consent was saved, but the browser blocked WhatsApp. Allow pop-ups and try again.';
+      this.greetingStatus = this.text(
+        'सहमति सहेजी गई, लेकिन ब्राउज़र ने WhatsApp को रोका। पॉप-अप की अनुमति देकर फिर कोशिश करें।',
+        'Consent was saved, but the browser blocked WhatsApp. Allow pop-ups and try again.',
+      );
       return;
     }
 
     whatsappWindow.opener = null;
-    this.greetingStatus = 'WhatsApp opened. Review the greeting and press Send there.';
+    this.greetingStatus = this.text(
+      'WhatsApp खुल गया है। संदेश देखें और वहीं भेजें।',
+      'WhatsApp opened. Review the greeting and press Send there.',
+    );
   }
 
   protected revokeWhatsAppConsent(): void {
@@ -491,14 +552,20 @@ export class App {
       );
     } catch (error) {
       console.error('Unable to revoke WhatsApp consent from local storage.', error);
-      this.greetingStatus = 'Consent could not be removed from this browser.';
+      this.greetingStatus = this.text(
+        'इस ब्राउज़र से सहमति हटाई नहीं जा सकी।',
+        'Consent could not be removed from this browser.',
+      );
       return;
     }
 
     this.savedGreetingConsents = updatedConsents;
     this.greetingConsentSaved = false;
     this.greetingOptIn = false;
-    this.greetingStatus = 'Saved WhatsApp consent was removed from this browser.';
+    this.greetingStatus = this.text(
+      'सहेजी गई WhatsApp सहमति इस ब्राउज़र से हटा दी गई।',
+      'Saved WhatsApp consent was removed from this browser.',
+    );
   }
 
   private readSavedGreetingConsents(): Record<string, WhatsAppConsent> {
@@ -519,8 +586,10 @@ export class App {
       return consents;
     } catch (error) {
       console.error('Unable to read WhatsApp consent from local storage.', error);
-      this.greetingStatus =
-        'Saved consent could not be read; confirm opt-in again before opening WhatsApp.';
+      this.greetingStatus = this.text(
+        'सहेजी गई सहमति पढ़ी नहीं जा सकी; WhatsApp खोलने से पहले फिर से सहमति की पुष्टि करें।',
+        'Saved consent could not be read; confirm opt-in again before opening WhatsApp.',
+      );
       return {};
     }
   }
@@ -536,7 +605,10 @@ export class App {
 
   protected async copyFestivalDraft(): Promise<void> {
     if (!navigator.clipboard?.writeText) {
-      this.festivalCopyStatus = 'Clipboard access is unavailable. Select and copy the preview manually.';
+      this.festivalCopyStatus = this.text(
+        'क्लिपबोर्ड उपलब्ध नहीं है। पूर्वावलोकन चुनकर स्वयं कॉपी करें।',
+        'Clipboard access is unavailable. Select and copy the preview manually.',
+      );
       return;
     }
 
@@ -551,10 +623,13 @@ export class App {
           );
         }),
       ]);
-      this.festivalCopyStatus = 'Draft copied to clipboard.';
+      this.festivalCopyStatus = this.text('ड्राफ़्ट क्लिपबोर्ड पर कॉपी हुआ।', 'Draft copied to clipboard.');
     } catch (error) {
       console.error('Unable to copy festival greeting draft.', error);
-      this.festivalCopyStatus = 'Could not copy the draft. Select and copy the preview manually.';
+      this.festivalCopyStatus = this.text(
+        'ड्राफ़्ट कॉपी नहीं हो सका। पूर्वावलोकन चुनकर स्वयं कॉपी करें।',
+        'Could not copy the draft. Select and copy the preview manually.',
+      );
     } finally {
       if (timeoutId !== undefined) window.clearTimeout(timeoutId);
     }
@@ -580,7 +655,7 @@ export class App {
     this.currentPage.set(1);
   }
 
-  protected setStatus(value: string): void {
+  protected setStatus(value: StatusFilter): void {
     this.statusFilter.set(value);
     this.currentPage.set(1);
   }
@@ -605,6 +680,17 @@ export class App {
     );
   }
 
+  protected changePollStatus(elector: Elector, status: Exclude<StatusFilter, 'all'>): void {
+    this.changeStatus(elector, STATUS_FILTER_DEFAULT_STATUS[status]);
+  }
+
+  protected pollStatusCategory(status: VoterStatus): Exclude<StatusFilter, 'all'> {
+    if (status === 'voted') return 'Voted';
+    if (status === 'confirmed') return 'BLO Verified';
+    if (status === 'shifted') return 'Absent/Shifted';
+    return 'Not Voted';
+  }
+
   protected markVoted(elector: Elector): void {
     this.changeStatus(elector, elector.status === 'voted' ? 'confirmed' : 'voted');
   }
@@ -616,17 +702,17 @@ export class App {
   protected householdStatusLabel(elector: Elector): string {
     switch (elector.status) {
       case 'voted':
-        return 'Voted';
+        return this.text('मतदान किया', 'Voted');
       case 'confirmed':
-        return 'BLO Verified';
+        return this.text('बीएलओ द्वारा सत्यापित', 'BLO Verified');
       case 'shifted':
-        return 'Shifted';
+        return this.text('अनुपस्थित/स्थानांतरित', 'Absent/Shifted');
       case 'deceased':
-        return 'Deceased';
+        return this.text('दिवंगत', 'Deceased');
       case 'duplicate':
-        return 'Duplicate';
+        return this.text('डुप्लिकेट', 'Duplicate');
       default:
-        return 'Not Voted';
+        return this.text('मतदान नहीं किया', 'Not Voted');
     }
   }
 
@@ -666,12 +752,45 @@ export class App {
     this.electors.set(snapshot);
   }
 
-  protected statusLabel(status: VoterStatus): string {
-    return this.language() === 'hi' ? this.statusLabels[status].hi : this.statusLabels[status].en;
+  protected sectionLabel(sectionId: string): string {
+    const labels = this.sectionLabels[sectionId] ?? `${sectionId}–अनुभाग|Section ${sectionId}`;
+    const [hindi, english] = labels.split('|');
+    return this.text(hindi, english);
   }
 
-  protected sectionLabel(sectionId: string): string {
-    return this.sectionLabels[sectionId] ?? `Section ${sectionId}`;
+  protected genderLabel(gender: Gender): string {
+    switch (gender) {
+      case 'M':
+        return this.text('पुरुष', 'Male');
+      case 'F':
+        return this.text('महिला', 'Female');
+      default:
+        return this.text('तृतीय लिंग', 'Third Gender');
+    }
+  }
+
+  protected relationLabel(relation: string): string {
+    switch (relation) {
+      case 'F':
+        return this.text('पिता', 'Father');
+      case 'H':
+        return this.text('पति', 'Husband');
+      default:
+        return this.text('अन्य', 'Other');
+    }
+  }
+
+  protected statusFilterLabel(status: Exclude<StatusFilter, 'all'>): string {
+    switch (status) {
+      case 'Not Voted':
+        return this.text('मतदान नहीं किया', 'Not Voted');
+      case 'Voted':
+        return this.text('मतदान किया', 'Voted');
+      case 'BLO Verified':
+        return this.text('बीएलओ द्वारा सत्यापित', 'BLO Verified');
+      case 'Absent/Shifted':
+        return this.text('अनुपस्थित/स्थानांतरित', 'Absent/Shifted');
+    }
   }
 
   protected electorInitials(name: string): string {
@@ -683,19 +802,27 @@ export class App {
   }
 
   protected scopeLabel(): string {
-    return this.activePart() === 'combined' ? 'Parts 205 & 206' : `Part ${this.activePart()}`;
+    return this.activePart() === 'combined'
+      ? this.text('भाग 205 और 206', 'Parts 205 & 206')
+      : this.text(`भाग ${this.activePart()}`, `Part ${this.activePart()}`);
   }
 
   protected auditFlagLabel(match: ElectorAuditMatch): string {
     if (match.ageGapValid && !match.houseNoChanged) {
-      return `✓ Consistent (+${match.ageGapYears}y span)`;
+      return this.text(
+        `✓ संगत (+${match.ageGapYears} वर्ष का अंतर)`,
+        `✓ Consistent (+${match.ageGapYears}y span)`,
+      );
     }
     const issues: string[] = [];
     if (!match.ageGapValid) {
-      issues.push(`Age ${match.ageGapYears > 0 ? '+' : ''}${match.ageGapYears}y`);
+      issues.push(
+        this.text('आयु', 'Age') +
+          ` ${match.ageGapYears > 0 ? '+' : ''}${match.ageGapYears}${this.text(' वर्ष', 'y')}`,
+      );
     }
-    if (match.houseNoChanged) issues.push('House moved');
-    return `Review · ${issues.join(' · ')}`;
+    if (match.houseNoChanged) issues.push(this.text('मकान बदला', 'House moved'));
+    return `${this.text('समीक्षा', 'Review')} · ${issues.join(' · ')}`;
   }
 
   private normalizeEpic(value: string): string {
@@ -729,7 +856,10 @@ export class App {
 
   protected saveNewVoter(): void {
     if (!this.formVoter.nameHi.trim() || !this.formVoter.nameEn.trim()) {
-      this.saveMessage = 'Hindi and English names are required.';
+      this.saveMessage = this.text(
+        'हिंदी और अंग्रेज़ी नाम आवश्यक हैं।',
+        'Hindi and English names are required.',
+      );
       return;
     }
     this.saveSnapshot();
@@ -754,7 +884,7 @@ export class App {
       mobileNo: null,
     };
     this.electors.update((records) => [...records, newElector]);
-    this.saveMessage = 'New voter saved successfully.';
+    this.saveMessage = this.text('नया मतदाता सफलतापूर्वक सहेजा गया।', 'New voter saved successfully.');
     this.formVoter = {
       houseNo: '',
       nameHi: '',
@@ -788,18 +918,18 @@ export class App {
 
   protected exportCsv(): void {
     const headers = [
-      'Part',
-      'Serial',
-      'House',
-      'Name Hindi',
-      'Name English',
-      'Relation',
-      'Relative Hindi',
-      'Relative English',
-      'Gender',
-      'Age',
+      this.text('भाग', 'Part'),
+      this.text('क्रम संख्या', 'Serial'),
+      this.text('मकान', 'House'),
+      this.text('नाम हिंदी', 'Name Hindi'),
+      this.text('नाम अंग्रेज़ी', 'Name English'),
+      this.text('संबंध', 'Relation'),
+      this.text('संबंधी हिंदी', 'Relative Hindi'),
+      this.text('संबंधी अंग्रेज़ी', 'Relative English'),
+      this.text('लिंग', 'Gender'),
+      this.text('आयु', 'Age'),
       'EPIC',
-      'Status',
+      this.text('स्थिति', 'Status'),
     ];
     const rows = this.filteredElectors().map((elector) => [
       elector.partNumber,
@@ -837,7 +967,7 @@ export class App {
     this.sectionFilter.set('All');
     this.genderFilter.set('All');
     this.ageFilter.set('All');
-    this.statusFilter.set('All');
+    this.statusFilter.set('all');
     this.currentPage.set(1);
   }
 
