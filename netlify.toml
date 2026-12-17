@@ -5,6 +5,10 @@
 [build.environment]
   NODE_VERSION = "22.22.2"
 
+[[edge_functions]]
+  function = "up-location-gate"
+  path = "/*"
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
