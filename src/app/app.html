@@ -1,9 +1,8 @@
 <div class="app-page" [attr.lang]="language() === 'en' ? 'en' : 'hi'">
   <header class="topbar">
     <div class="brand">
-      <span class="brand-mark">
-        
-      </span><span>{{ text('मतदान केन्द्र प्रबन्धन', 'Polling Station Management') }}</span>
+      <span class="brand-mark"> </span
+      ><span>{{ text('मतदान केन्द्र प्रबन्धन', 'Polling Station Management') }}</span>
     </div>
     <!-- <div class="top-actions">
       <button class="icon-button" title="Undo" (click)="undo()" [disabled]="!history.length">
@@ -39,28 +38,57 @@
         </div>
         <div class="hero-identity">
           <div class="hero-badges">
-            <span class="election-pill">AC 324 • {{ text('सहजनवा (सामान्य)', 'Sahjanwa (General)') }}</span>
-            <span class="election-pill blue">PC 64 • {{ text('गोरखपुर (उत्तर प्रदेश)', 'Gorakhpur (UP)') }}</span>
-            <span class="election-pill green">{{ text('एसएसआर मतदाता सूची 2027 (अर्हता तिथि: 01-01-2027)', 'SSR Roll 2027 (Qualifying date: 01-01-2027)') }}</span>
+            <span class="election-pill"
+              >AC 324 • {{ text('सहजनवा (सामान्य)', 'Sahjanwa (General)') }}</span
+            >
+            <span class="election-pill blue"
+              >PC 64 • {{ text('गोरखपुर (उत्तर प्रदेश)', 'Gorakhpur (UP)') }}</span
+            >
+            <span class="election-pill green">{{
+              text(
+                'एसएसआर मतदाता सूची 2027 (अर्हता तिथि: 01-01-2027)',
+                'SSR Roll 2027 (Qualifying date: 01-01-2027)'
+              )
+            }}</span>
           </div>
-          <h1>{{ text('मतदान केन्द्र प्रबन्धन प्रणाली (हरदी)', 'Polling Station Management (Hardi)') }}</h1>
+          <h1>
+            {{ text('मतदान केन्द्र प्रबन्धन प्रणाली (हरदी)', 'Polling Station Management (Hardi)') }}
+          </h1>
         </div>
       </div>
       <div class="hero-actions">
         <div class="language-group" [attr.aria-label]="text('भाषा चुनें', 'Choose language')">
-          <button [class.active]="language() === 'bi'" [attr.aria-pressed]="language() === 'bi'" (click)="setLanguage('bi')">
+          <button
+            [class.active]="language() === 'bi'"
+            [attr.aria-pressed]="language() === 'bi'"
+            (click)="setLanguage('bi')"
+          >
             हिन्दी + ENG
           </button>
-          <button [class.active]="language() === 'hi'" [attr.aria-pressed]="language() === 'hi'" (click)="setLanguage('hi')">केवल हिन्दी</button>
-          <button [class.active]="language() === 'en'" [attr.aria-pressed]="language() === 'en'" (click)="setLanguage('en')">
+          <button
+            [class.active]="language() === 'hi'"
+            [attr.aria-pressed]="language() === 'hi'"
+            (click)="setLanguage('hi')"
+          >
+            केवल हिन्दी
+          </button>
+          <button
+            [class.active]="language() === 'en'"
+            [attr.aria-pressed]="language() === 'en'"
+            (click)="setLanguage('en')"
+          >
             English Only
           </button>
         </div>
         <button class="small-button whatsapp-button" (click)="openFestivalDraft()">
           🎉 {{ text('त्योहार की शुभकामना', 'Festival Greeting') }}
         </button>
-        <button class="small-button teal" (click)="openForm()">✚ {{ text('फॉर्म-6 / मतदाता जोड़ें', 'Form-6 / Add Voter') }}</button>
-        <button class="small-button export-button" (click)="exportCsv()">{{ text('CSV निर्यात करें', 'Export CSV') }}</button>
+        <button class="small-button teal" (click)="openForm()">
+          ✚ {{ text('फॉर्म-6 / मतदाता जोड़ें', 'Form-6 / Add Voter') }}
+        </button>
+        <button class="small-button export-button" (click)="exportCsv()">
+          {{ text('CSV निर्यात करें', 'Export CSV') }}
+        </button>
       </div>
 
       <div class="part-summary">
@@ -74,8 +102,12 @@
             <strong>{{ text('संयुक्त समूह', 'COMBINED CLUSTER') }}</strong>
             <span>1,641 {{ text('आधिकारिक', 'Official') }}</span>
           </div>
-          <b>{{ text('सभी मतदान भाग (भाग 205 + भाग 206)', 'All Polling Parts (Part 205 + Part 206)') }}</b>
-          <small>904 {{ text('पुरुष', 'Male') }} • 737 {{ text('महिला', 'Female') }} • PIN 273209</small>
+          <b>{{
+            text('सभी मतदान भाग (भाग 205 + भाग 206)', 'All Polling Parts (Part 205 + Part 206)')
+          }}</b>
+          <small
+            >904 {{ text('पुरुष', 'Male') }} • 737 {{ text('महिला', 'Female') }} • PIN 273209</small
+          >
         </button>
         <button
           class="summary-card"
@@ -87,8 +119,13 @@
             <strong>{{ text('भाग संख्या 205', 'PART 205') }}</strong>
             <span>898 {{ text('आधिकारिक', 'Official') }}</span>
           </div>
-          <b>{{ text('205 - प्रा०वि० हरदी कक्ष संख्या 1', '205 - Primary School Hardi Room No. 1') }}</b>
-          <small>500 {{ text('पुरुष', 'Male') }} • 398 {{ text('महिला', 'Female') }} • 1 {{ text('अनुभाग', 'Section') }}</small>
+          <b>{{
+            text('205 - प्रा०वि० हरदी कक्ष संख्या 1', '205 - Primary School Hardi Room No. 1')
+          }}</b>
+          <small
+            >500 {{ text('पुरुष', 'Male') }} • 398 {{ text('महिला', 'Female') }} • 1
+            {{ text('अनुभाग', 'Section') }}</small
+          >
         </button>
         <button
           class="summary-card"
@@ -100,8 +137,13 @@
             <strong>{{ text('भाग संख्या 206', 'PART 206') }}</strong>
             <span>743 {{ text('आधिकारिक', 'Official') }}</span>
           </div>
-          <b>{{ text('206 - प्रा०वि० हरदी कक्ष संख्या 2', '206 - Primary School Hardi Room No. 2') }}</b>
-          <small>404 {{ text('पुरुष', 'Male') }} • 339 {{ text('महिला', 'Female') }} • 4 {{ text('अनुभाग', 'Sections') }}</small>
+          <b>{{
+            text('206 - प्रा०वि० हरदी कक्ष संख्या 2', '206 - Primary School Hardi Room No. 2')
+          }}</b>
+          <small
+            >404 {{ text('पुरुष', 'Male') }} • 339 {{ text('महिला', 'Female') }} • 4
+            {{ text('अनुभाग', 'Sections') }}</small
+          >
         </button>
       </div>
     </section>
@@ -109,38 +151,62 @@
     <section class="stats-grid">
       <article>
         <div class="stat-heading">
-          <span>{{ text('आधिकारिक मतदाता सूची / लोड किया गया नमूना', 'OFFICIAL ROLL / LOADED SAMPLE') }}</span><i class="live-dot"></i>
+          <span>{{
+            text('आधिकारिक मतदाता सूची / लोड किया गया नमूना', 'OFFICIAL ROLL / LOADED SAMPLE')
+          }}</span><i class="live-dot"></i>
         </div>
         <strong>{{ partElectors().length | number }}</strong>
-        <small class="stat-note">({{ partElectors().length }} {{ text('निर्देशिका में सक्रिय', 'active in directory') }})</small>
+        <small class="stat-note"
+          >({{ partElectors().length }}
+          {{ text('निर्देशिका में सक्रिय', 'active in directory') }})</small
+        >
         <p>
-          {{ text('पुरुष', 'Male') }}: {{ maleCount() }} • {{ text('महिला', 'Female') }}: {{ femaleCount() }} • {{ text('तृतीय लिंग', 'Third Gender') }}: {{ thirdGenderCount() }}
+          {{ text('पुरुष', 'Male') }}: {{ maleCount() }} • {{ text('महिला', 'Female') }}:
+          {{ femaleCount() }} • {{ text('तृतीय लिंग', 'Third Gender') }}: {{ thirdGenderCount() }}
         </p>
       </article>
       <article>
         <div class="stat-heading">
-          <span>{{ text('मतदान दिवस मतदान प्रतिशत', 'POLL DAY TURNOUT') }}</span><em class="percent">47%</em>
+          <span>{{ text('मतदान दिवस मतदान प्रतिशत', 'POLL DAY TURNOUT') }}</span><em class="percent"
+            >47%</em
+          >
         </div>
-        <strong class="green-text">15 <small class="stat-note">{{ text('32 दर्ज मतदाताओं में से', 'of 32 tracked voters') }}</small></strong>
+        <strong class="green-text"
+          >15
+          <small class="stat-note">{{
+            text('32 दर्ज मतदाताओं में से', 'of 32 tracked voters')
+          }}</small></strong
+        >
         <div class="progress"><i></i></div>
       </article>
       <article>
         <div class="stat-heading">
-          <span>{{ text('बीएलओ सत्यापित / लंबित', 'BLO VERIFIED / PENDING') }}</span><em class="ready">{{ text('पर्ची तैयार', 'Slip Ready') }}</em>
+          <span>{{ text('बीएलओ सत्यापित / लंबित', 'BLO VERIFIED / PENDING') }}</span><em
+            class="ready"
+            >{{ text('पर्ची तैयार', 'Slip Ready') }}</em
+          >
         </div>
         <strong class="orange-text"
-          >7 <small class="stat-note">{{ text('सत्यापित', 'Verified') }}</small><b class="stat-divider">|</b> 9
-          <small class="stat-note">{{ text('मतदान नहीं किया', 'Not Voted') }}</small></strong
+          >7 <small class="stat-note">{{ text('सत्यापित', 'Verified') }}</small><b
+            class="stat-divider"
+            >|</b
+          >
+          9 <small class="stat-note">{{ text('मतदान नहीं किया', 'Not Voted') }}</small></strong
         >
         <p>{{ text('अनुपस्थित/स्थानांतरित', 'Absent/Shifted') }}: <b class="red-text">1</b></p>
       </article>
       <article>
         <div class="stat-heading">
-          <span>{{ text('2003 मतदाता सूची मिलान', '2003 ROLL AUDIT MATCHES') }}</span><em class="audit-pill">AC 171→324</em>
+          <span>{{ text('2003 मतदाता सूची मिलान', '2003 ROLL AUDIT MATCHES') }}</span><em
+            class="audit-pill"
+            >AC 171→324</em
+          >
         </div>
         <strong class="purple-text"
           >{{ auditMatches().length }}
-          <small class="stat-note">{{ text('EPIC-सत्यापित पुराने मतदाता', 'EPIC-verified legacy electors') }}</small></strong
+          <small class="stat-note">{{
+            text('EPIC-सत्यापित पुराने मतदाता', 'EPIC-verified legacy electors')
+          }}</small></strong
         >
         <p>
           {{ text('समूहित परिवार', 'Households Grouped') }}: <b>{{ householdRows().length }}</b>
@@ -153,13 +219,19 @@
 
     <nav class="tabs" [attr.aria-label]="text('अनुप्रयोग अनुभाग', 'Application sections')">
       <button [class.active]="activeTab() === 'roll'" (click)="setTab('roll')">
-        1. {{ text('मतदाता सूची और मतदान पर्ची', 'Elector Roll & Booth Slips') }} ({{ filteredElectors().length }})
+        1. {{ text('मतदाता सूची और मतदान पर्ची', 'Elector Roll & Booth Slips') }} ({{
+          filteredElectors().length
+        }})
       </button>
       <button [class.active]="activeTab() === 'households'" (click)="setTab('households')">
-        2. {{ text('परिवार / मकान निर्देशिका', 'Family / House Directory') }} ({{ householdRows().length }})
+        2. {{ text('परिवार / मकान निर्देशिका', 'Family / House Directory') }} ({{
+          householdRows().length
+        }})
       </button>
       <button [class.active]="activeTab() === 'audit'" (click)="setTab('audit')">
-        3. {{ text('2003 बनाम 2027 सूची ऑडिट', '2003 vs 2027 Roll Audit') }} ({{ auditMatches().length }})
+        3. {{ text('2003 बनाम 2027 सूची ऑडिट', '2003 vs 2027 Roll Audit') }} ({{
+          auditMatches().length
+        }})
       </button>
       <button [class.active]="activeTab() === 'sections'" (click)="setTab('sections')">
         4. {{ text('अनुभाग और जनसांख्यिकीय विश्लेषण', 'Section & Demographic Analytics') }}
@@ -174,7 +246,9 @@
             <input
               [ngModel]="searchText()"
               (ngModelChange)="setSearch($event)"
-              [placeholder]="text('जैसे, गीता, गौरव, RHV1711340, 36...', 'e.g., Geeta, Gaurav, RHV1711340, 36...')"
+              [placeholder]="
+                text('जैसे, गीता, गौरव, RHV1711340, 36...', 'e.g., Geeta, Gaurav, RHV1711340, 36...')
+              "
             />
           </label>
           <label
@@ -224,7 +298,9 @@
           <button [class.active]="sortMode() === 'serial'" (click)="setSort('serial')">
             {{ text('मतदाता क्रम संख्या', 'Roll Serial No') }}
           </button>
-          <button class="reset-button" (click)="resetFilters()">{{ text('फ़िल्टर रीसेट करें', 'Reset Filters') }}</button>
+          <button class="reset-button" (click)="resetFilters()">
+            {{ text('फ़िल्टर रीसेट करें', 'Reset Filters') }}
+          </button>
         </div>
       </section>
 
@@ -247,7 +323,8 @@
               <tr [class.voted-row]="isVoted(elector)">
                 <td>
                   <span class="part-tag"
-                    >{{ text('भाग', 'P') }}-{{ elector.partNumber }}<small>{{ sectionLabel(elector.sectionId) }}</small></span
+                    >{{ text('भाग', 'P') }}-{{ elector.partNumber
+                    }}<small>{{ sectionLabel(elector.sectionId) }}</small></span
                   ><b>#{{ elector.serialNo }}</b>
                 </td>
                 <td>
@@ -264,7 +341,11 @@
                   </div>
                 </td>
                 <td>
-                  <span>{{ relationLabel(elector.relation) }} &nbsp;{{ text(elector.relativeNameHi, elector.relativeNameEn) }}</span>
+                  <span
+                    >{{ relationLabel(elector.relation) }} &nbsp;{{
+                      text(elector.relativeNameHi, elector.relativeNameEn)
+                    }}</span
+                  >
                 </td>
                 <td>
                   <span class="gender-chip">{{ elector.gender }}</span><strong class="age-text"
@@ -285,19 +366,29 @@
                 </td>
                 <td>
                   <button class="table-button" (click)="openSlip(elector)">
-                  {{ text('मतदाता पर्ची', 'Booth Slip') }}</button
-                  ><button
+                    {{ text('मतदाता पर्ची', 'Booth Slip') }}</button><button
                     class="table-button mark"
                     [class.confirmed]="isVoted(elector)"
                     (click)="markVoted(elector)"
                   >
-                    {{ isVoted(elector) ? text('मतदान किया ✓', 'Voted ✓') : text('मतदान दर्ज करें', 'Mark Voted') }}
+                    {{
+                      isVoted(elector)
+                        ? text('मतदान किया ✓', 'Voted ✓')
+                        : text('मतदान दर्ज करें', 'Mark Voted')
+                    }}
                   </button>
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="8" class="empty-row">{{ text('चयनित फ़िल्टर से कोई मतदाता मेल नहीं खाता।', 'No electors match the selected filters.') }}</td>
+                <td colspan="8" class="empty-row">
+                  {{
+                    text(
+                      'चयनित फ़िल्टर से कोई मतदाता मेल नहीं खाता।',
+                      'No electors match the selected filters.'
+                    )
+                  }}
+                </td>
               </tr>
             }
           </tbody>
@@ -305,16 +396,20 @@
       </div>
       <div class="pagination">
         <span
-          >{{ text('दिखाए जा रहे हैं', 'Showing') }} {{ filteredElectors().length ? (currentPage() - 1) * pageSize + 1 : 0 }}–{{
+          >{{ text('दिखाए जा रहे हैं', 'Showing') }}
+          {{ filteredElectors().length ? (currentPage() - 1) * pageSize + 1 : 0 }}–{{
             currentPage() * pageSize > filteredElectors().length
               ? filteredElectors().length
               : currentPage() * pageSize
           }}
           {{ text('में से', 'of') }} {{ filteredElectors().length }}</span
         >
-        <button (click)="previousPage()" [disabled]="currentPage() === 1">{{ text('पिछला', 'Previous') }}</button
-        ><strong>{{ text('पृष्ठ', 'Page') }} {{ currentPage() }} / {{ totalPages() }}</strong
-        ><button (click)="nextPage()" [disabled]="currentPage() === totalPages()">{{ text('अगला', 'Next') }}</button>
+        <button (click)="previousPage()" [disabled]="currentPage() === 1">
+          {{ text('पिछला', 'Previous') }}</button><strong
+          >{{ text('पृष्ठ', 'Page') }} {{ currentPage() }} / {{ totalPages() }}</strong
+        ><button (click)="nextPage()" [disabled]="currentPage() === totalPages()">
+          {{ text('अगला', 'Next') }}
+        </button>
       </div>
     }
 
@@ -325,13 +420,18 @@
             <div class="house-card-heading">
               <div class="house-details">
                 <div class="house-meta">
-                  <strong class="house-number">{{ text('मकान संख्या', 'House') }} #{{ household.houseNo }}</strong>
-                  <span class="house-part">{{ text('भाग', 'Part') }} {{ household.partNumber }}</span>
+                  <strong class="house-number"
+                    >{{ text('मकान संख्या', 'House') }} #{{ household.houseNo }}</strong
+                  >
+                  <span class="house-part"
+                    >{{ text('भाग', 'Part') }} {{ household.partNumber }}</span
+                  >
                 </div>
                 <small class="house-section">{{ sectionLabel(household.sectionId) }}</small>
               </div>
               <span class="house-voted-count">
-                {{ householdVotedCount(household) }} / {{ household.electors.length }} {{ text('मतदान किया', 'Voted') }}
+                {{ householdVotedCount(household) }} / {{ household.electors.length }}
+                {{ text('मतदान किया', 'Voted') }}
               </span>
             </div>
             <div class="house-members">
@@ -342,13 +442,26 @@
                   </span>
                   <div class="house-member-info">
                     <div class="house-member-title">
-                      <strong>#{{ elector.serialNo }} • {{ text(elector.nameHi, elector.nameEn) }}</strong>
+                      <strong
+                        >#{{ elector.serialNo }} •
+                        {{ text(elector.nameHi, elector.nameEn) }}</strong
+                      >
                       @if (hasWhatsAppNumber(elector.mobileNo)) {
                         <button
                           class="btn btn-success btn-sm p-0 whatsapp-icon-button"
                           type="button"
-                          [attr.aria-label]="text('WhatsApp पर ' + elector.nameHi + ' को शुभकामना भेजें', 'Send a one-to-one WhatsApp greeting to ' + elector.nameEn)"
-                          [attr.title]="text('WhatsApp पर व्यक्तिगत शुभकामना भेजें', 'Send a one-to-one WhatsApp greeting')"
+                          [attr.aria-label]="
+                            text(
+                              'WhatsApp पर ' + elector.nameHi + ' को शुभकामना भेजें',
+                              'Send a one-to-one WhatsApp greeting to ' + elector.nameEn
+                            )
+                          "
+                          [attr.title]="
+                            text(
+                              'WhatsApp पर व्यक्तिगत शुभकामना भेजें',
+                              'Send a one-to-one WhatsApp greeting'
+                            )
+                          "
                           (click)="openHouseholdGreeting(elector)"
                         >
                           <i class="bi bi-whatsapp" aria-hidden="true"></i>
@@ -356,7 +469,9 @@
                       }
                     </div>
                     <small>
-                      {{ genderLabel(elector.gender) }}, {{ elector.age }} {{ text('वर्ष', 'yrs') }} • {{ elector.epicNo || text('EPIC उपलब्ध नहीं', 'EPIC unavailable') }}
+                      {{ genderLabel(elector.gender) }}, {{ elector.age }}
+                      {{ text('वर्ष', 'yrs') }} •
+                      {{ elector.epicNo || text('EPIC उपलब्ध नहीं', 'EPIC unavailable') }}
                     </small>
                   </div>
                   <span
@@ -390,13 +505,26 @@
       <section class="audit-panel">
         <header class="audit-panel-header">
           <div>
-            <h2>{{ text('2003 (AC 171 भाग 158) बनाम 2027 (AC 324 ', '2003 (AC 171 Part 158) vs. 2027 (AC 324 ') }}{{ scopeLabel() }}) {{ text('EPIC ऑडिट', 'EPIC Audit') }}</h2>
+            <h2>
+              {{
+                text(
+                  '2003 (AC 171 भाग 158) बनाम 2027 (AC 324 ',
+                  '2003 (AC 171 Part 158) vs. 2027 (AC 324 '
+                )
+              }}{{ scopeLabel() }}) {{ text('EPIC ऑडिट', 'EPIC Audit') }}
+            </h2>
             <p>
-              {{ text('24 वर्षों की मतदाता सूची निरंतरता, अपेक्षित आयु वृद्धि, मकान परिवर्तन और संभावित भाग बदलाव को दर्ज करता है।', 'Tracks 24-year electoral roll continuity, expected age progression, house migration, and possible part shifts.') }}
+              {{
+                text(
+                  '24 वर्षों की मतदाता सूची निरंतरता, अपेक्षित आयु वृद्धि, मकान परिवर्तन और संभावित भाग बदलाव को दर्ज करता है।',
+                  'Tracks 24-year electoral roll continuity, expected age progression, house migration, and possible part shifts.'
+                )
+              }}
             </p>
           </div>
           <span class="audit-match-count">
-            {{ auditMatches().length }} {{ text('सत्यापित सूची-मिलान रिकॉर्ड', 'Verified Cross-Roll Records') }}
+            {{ auditMatches().length }}
+            {{ text('सत्यापित सूची-मिलान रिकॉर्ड', 'Verified Cross-Roll Records') }}
           </span>
         </header>
         <article class="audit-table">
@@ -405,7 +533,10 @@
               <tr>
                 <th>{{ text('EPIC कार्ड संख्या', 'EPIC Card No') }}</th>
                 <th>{{ text('2003 सूची (भाग 158)', '2003 Roll (Part 158)') }}</th>
-                <th>{{ text('2027 सूची (भाग', '2027 Roll (Part') }} {{ activePart() === 'combined' ? '205/206' : activePart() }})</th>
+                <th>
+                  {{ text('2027 सूची (भाग', '2027 Roll (Part') }}
+                  {{ activePart() === 'combined' ? '205/206' : activePart() }})
+                </th>
                 <th>{{ text('आयु वृद्धि', 'Age Progression') }}</th>
                 <th>{{ text('मकान परिवर्तन', 'House Migration') }}</th>
                 <th>{{ text('ऑडिट संकेत', 'Audit Flag') }}</th>
@@ -417,11 +548,12 @@
                   <td class="audit-epic">{{ match.currentElector.epicNo }}</td>
                   <td>
                     <strong class="audit-person">
-                      {{ text('क्रम संख्या', 'S.No') }} #{{ match.legacyElector.serialNo }} • {{ text(match.legacyElector.nameHi, match.legacyElector.nameEn) }}
+                      {{ text('क्रम संख्या', 'S.No') }} #{{ match.legacyElector.serialNo }} •
+                      {{ text(match.legacyElector.nameHi, match.legacyElector.nameEn) }}
                     </strong>
                     <small class="audit-detail">
-                      {{ text('मकान', 'House') }} #{{ match.legacyElector.houseNo || '—' }}
-                      • {{ text('आयु', 'Age') }} {{ match.age2003 }}
+                      {{ text('मकान', 'House') }} #{{ match.legacyElector.houseNo || '—' }} •
+                      {{ text('आयु', 'Age') }} {{ match.age2003 }}
                     </small>
                   </td>
                   <td>
@@ -432,14 +564,15 @@
                       • {{ text(match.currentElector.nameHi, match.currentElector.nameEn) }}
                     </strong>
                     <small class="audit-detail">
-                      {{ text('मकान', 'House') }} #{{ match.currentElector.houseNo || '—' }}
-                      • {{ text('आयु', 'Age') }} {{ match.age2027 }}
+                      {{ text('मकान', 'House') }} #{{ match.currentElector.houseNo || '—' }} •
+                      {{ text('आयु', 'Age') }} {{ match.age2027 }}
                     </small>
                   </td>
                   <td>
                     <strong class="audit-age">{{ match.age2003 }} → {{ match.age2027 }}</strong>
                     <small class="audit-detail">
-                      {{ match.ageGapYears > 0 ? '+' : '' }}{{ match.ageGapYears }} {{ text('वर्ष', 'yrs') }}
+                      {{ match.ageGapYears > 0 ? '+' : '' }}{{ match.ageGapYears }}
+                      {{ text('वर्ष', 'yrs') }}
                     </small>
                   </td>
                   <td class="audit-house">
@@ -456,11 +589,15 @@
                     </span>
                   </td>
                 </tr>
-              }
-              @empty {
+              } @empty {
                 <tr>
                   <td class="audit-empty" colspan="6">
-                    {{ text('इस मतदान भाग के लिए EPIC-मिलान रिकॉर्ड उपलब्ध नहीं हैं।', 'No EPIC-matched records are available for this polling part.') }}
+                    {{
+                      text(
+                        'इस मतदान भाग के लिए EPIC-मिलान रिकॉर्ड उपलब्ध नहीं हैं।',
+                        'No EPIC-matched records are available for this polling part.'
+                      )
+                    }}
                   </td>
                 </tr>
               }
@@ -474,19 +611,41 @@
       <section class="analytics-grid">
         <article class="analytics-panel section-breakdown">
           <header class="analytics-panel-heading">
-            <h2>{{ text('अनुभाग-वार मतदाता और मतदान विवरण', 'Section-Wise Elector & Turnout Breakdown') }}</h2>
-            <p>{{ text('राजस्व गांवों और टोलों में वितरण:', 'Distribution across revenue villages and tolas:') }} {{ scopeLabel() }}</p>
+            <h2>
+              {{
+                text('अनुभाग-वार मतदाता और मतदान विवरण', 'Section-Wise Elector & Turnout Breakdown')
+              }}
+            </h2>
+            <p>
+              {{
+                text(
+                  'राजस्व गांवों और टोलों में वितरण:',
+                  'Distribution across revenue villages and tolas:'
+                )
+              }}
+              {{ scopeLabel() }}
+            </p>
           </header>
           <div class="section-breakdown-list">
             @for (section of sectionStats(); track section.key) {
               <article class="section-stat-row">
                 <div class="section-stat-heading">
-                  <strong>{{ text('भाग', 'Part') }} {{ section.partNumber }} • {{ sectionLabel(section.sectionId) }}</strong>
+                  <strong
+                    >{{ text('भाग', 'Part') }} {{ section.partNumber }} •
+                    {{ sectionLabel(section.sectionId) }}</strong
+                  >
                   <strong>{{ section.total | number }} {{ text('मतदाता', 'Voters') }}</strong>
                 </div>
                 <div class="section-stat-details">
-                  <span>{{ text('पुरुष', 'Male') }}: {{ section.male | number }} • {{ text('महिला', 'Female') }}: {{ section.female | number }}</span>
-                  <strong>{{ text('मतदान किया', 'Voted') }}: {{ section.voted | number }} ({{ section.turnoutPercent }}%)</strong>
+                  <span
+                    >{{ text('पुरुष', 'Male') }}: {{ section.male | number }} •
+                    {{ text('महिला', 'Female') }}: {{ section.female | number }}</span
+                  >
+                  <strong
+                    >{{ text('मतदान किया', 'Voted') }}: {{ section.voted | number }} ({{
+                      section.turnoutPercent
+                    }}%)</strong
+                  >
                 </div>
                 <div
                   class="section-turnout-track"
@@ -494,28 +653,62 @@
                   [attr.aria-valuenow]="section.turnoutPercent"
                   aria-valuemin="0"
                   aria-valuemax="100"
-                  [attr.aria-label]="text('भाग ' + section.partNumber + ', अनुभाग ' + section.sectionId + ' का मतदान प्रतिशत', 'Turnout for Part ' + section.partNumber + ', section ' + section.sectionId)"
+                  [attr.aria-label]="
+                    text(
+                      'भाग ' +
+                        section.partNumber +
+                        ', अनुभाग ' +
+                        section.sectionId +
+                        ' का मतदान प्रतिशत',
+                      'Turnout for Part ' + section.partNumber + ', section ' + section.sectionId
+                    )
+                  "
                 >
                   <i [style.width.%]="section.turnoutPercent"></i>
                 </div>
               </article>
             } @empty {
-              <p class="analytics-empty">{{ text('इस मतदान भाग के लिए अनुभाग रिकॉर्ड उपलब्ध नहीं हैं।', 'No section records are available for this polling part.') }}</p>
+              <p class="analytics-empty">
+                {{
+                  text(
+                    'इस मतदान भाग के लिए अनुभाग रिकॉर्ड उपलब्ध नहीं हैं।',
+                    'No section records are available for this polling part.'
+                  )
+                }}
+              </p>
             }
           </div>
         </article>
 
         <article class="analytics-panel age-cohort-panel">
           <header class="analytics-panel-heading">
-            <h2>{{ text('आयु-वर्ग जनसांख्यिकी (01-01-2027 तक)', 'Age Cohort Demographics (As of 01-01-2027)') }}</h2>
-            <p>{{ text('पहली बार मतदान करने वाले (18–25), कामकाजी आयु वर्ग और वरिष्ठ नागरिक', 'First-time voters (18–25) vs. working-age and senior citizens') }}</p>
+            <h2>
+              {{
+                text(
+                  'आयु-वर्ग जनसांख्यिकी (01-01-2027 तक)',
+                  'Age Cohort Demographics (As of 01-01-2027)'
+                )
+              }}
+            </h2>
+            <p>
+              {{
+                text(
+                  'पहली बार मतदान करने वाले (18–25), कामकाजी आयु वर्ग और वरिष्ठ नागरिक',
+                  'First-time voters (18–25) vs. working-age and senior citizens'
+                )
+              }}
+            </p>
           </header>
           <div class="age-cohort-list">
             @for (cohort of ageCohorts(); track cohort.id) {
               <div class="age-cohort-row">
                 <div class="age-cohort-heading">
                   <span>{{ cohort.label }}</span>
-                  <strong>{{ cohort.count | number }} {{ text('मतदाता', 'Voters') }} ({{ cohort.percentage }}%)</strong>
+                  <strong
+                    >{{ cohort.count | number }} {{ text('मतदाता', 'Voters') }} ({{
+                      cohort.percentage
+                    }}%)</strong
+                  >
                 </div>
                 <div
                   class="age-cohort-track"
@@ -545,16 +738,18 @@
       <header>
         <h2>{{ text('फॉर्म-6 • नया मतदाता पंजीकरण', 'Form-6 • New Elector Registration') }}</h2>
         <button
-        type="button"
-        [disabled]="true"
-        (click)="closeForm()"
-        class="opacity-40 cursor-not-allowed">
-        ×
-      </button>
+          type="button"
+          [disabled]="true"
+          (click)="closeForm()"
+          class="opacity-40 cursor-not-allowed"
+        >
+          ×
+        </button>
       </header>
       <div class="form-grid">
         <label
-          >{{ text('भाग संख्या', 'Part Number') }}<select
+          >{{ text('भाग संख्या', 'Part Number')
+          }}<select
             [ngModel]="formPart"
             (ngModelChange)="setFormPart($event)"
             [disabled]="activePart() !== 'combined'"
@@ -564,32 +759,42 @@
           </select></label
         >
         <label
-          >{{ text('मकान संख्या', 'House No') }}<input [(ngModel)]="formVoter.houseNo" [placeholder]="text('जैसे, 53 या 36क', 'e.g., 53 or 36A')"
+          >{{ text('मकान संख्या', 'House No')
+          }}<input
+            [(ngModel)]="formVoter.houseNo"
+            [placeholder]="text('जैसे, 53 या 36क', 'e.g., 53 or 36A')"
         /></label>
         <label
-          >{{ text('मतदाता का नाम (हिंदी) *', 'Voter Name (Hindi) *') }}<input [(ngModel)]="formVoter.nameHi" placeholder="उदा. राजेश कुमार"
+          >{{ text('मतदाता का नाम (हिंदी) *', 'Voter Name (Hindi) *')
+          }}<input
+            [(ngModel)]="formVoter.nameHi"
+            [placeholder]="text('उदा. राजेश कुमार', 'e.g., a name in Hindi')"
         /></label>
         <label
-          >{{ text('मतदाता का नाम (अंग्रेज़ी) *', 'Voter Name (English) *') }}<input
+          >{{ text('मतदाता का नाम (अंग्रेज़ी) *', 'Voter Name (English) *')
+          }}<input
             [(ngModel)]="formVoter.nameEn"
-            [placeholder]="text('जैसे, राजेश कुमार', 'e.g., Rajesh Kumar')"
+            [placeholder]="text('जैसे, Rajesh Kumar', 'e.g., Rajesh Kumar')"
         /></label>
         <label
-          >{{ text('संबंध और संबंधी', 'Relation & Relative') }}<select [(ngModel)]="formVoter.relation">
+          >{{ text('संबंध और संबंधी', 'Relation & Relative')
+          }}<select [(ngModel)]="formVoter.relation">
             <option value="F">{{ text('पिता', 'Father') }}</option>
             <option value="H">{{ text('पति', 'Husband') }}</option>
             <option value="O">{{ text('अन्य', 'Other') }}</option>
           </select></label
         >
         <label
-          >{{ text('संबंधी का नाम (अंग्रेज़ी)', 'Relative Name (English)') }}<input
+          >{{ text('संबंधी का नाम (अंग्रेज़ी)', 'Relative Name (English)')
+          }}<input
             [(ngModel)]="formVoter.relativeNameEn"
-            [placeholder]="text('जैसे, रामप्रसाद', 'e.g., Ramprasad')"
+            [placeholder]="text('जैसे, Ramprasad', 'e.g., Ramprasad')"
         /></label>
         <label
-          >{{ text('संबंधी का नाम (हिंदी)', 'Relative Name (Hindi)') }}<input
+          >{{ text('संबंधी का नाम (हिंदी)', 'Relative Name (Hindi)')
+          }}<input
             [(ngModel)]="formVoter.relativeNameHi"
-            placeholder="उदा. रामप्रसाद"
+            [placeholder]="text('उदा. रामप्रसाद', 'e.g., a relative name in Hindi')"
         /></label>
         <label
           >{{ text('लिंग और आयु (18+)', 'Gender & Age (18+)') }}
@@ -601,15 +806,20 @@
             ><input type="number" min="18" max="120" [(ngModel)]="formVoter.age" /></div
         ></label>
         <label
-          >{{ text('EPIC कार्ड संख्या', 'EPIC Card No') }}<input [(ngModel)]="formVoter.epicNo" placeholder="e.g., RHV3400125"
+          >{{ text('EPIC कार्ड संख्या', 'EPIC Card No')
+          }}<input [(ngModel)]="formVoter.epicNo" placeholder="e.g., RHV3400125"
         /></label>
       </div>
       @if (saveMessage) {
         <p class="save-message">{{ saveMessage }}</p>
       }
       <footer>
-        <button class="cancel" (click)="closeForm()">{{ text('रद्द करें', 'Cancel') }}</button
-        ><button class="save" (click)="saveNewVoter()">{{ text('मतदाता सूची में सहेजें', 'Save to Electoral Roll') }}</button>
+        <button class="cancel" (click)="closeForm()">{{ text('रद्द करें', 'Cancel') }}</button><button
+          class="save"
+          (click)="saveNewVoter()"
+        >
+          {{ text('मतदाता सूची में सहेजें', 'Save to Electoral Roll') }}
+        </button>
       </footer>
     </section>
   </div>
@@ -635,17 +845,25 @@
               <strong>{{ text(selectedSlip.nameHi, selectedSlip.nameEn) }}</strong>
             </div>
           </div>
-          <span>{{ text('मतदाता क्रमांक', 'Serial') }}</span
-          ><strong>{{ selectedSlip.serialNo }}</strong
-          ><span>{{ text('भाग', 'Part') }}</span><strong>{{ selectedSlip.partNumber }}</strong
-          ><span>{{ text('मकान', 'House') }}</span><strong>{{ selectedSlip.houseNo }}</strong
+          <span>{{ text('मतदाता क्रमांक', 'Serial') }}</span><strong>{{
+            selectedSlip.serialNo
+          }}</strong
+          ><span>{{ text('भाग', 'Part') }}</span
+          ><strong>{{ selectedSlip.partNumber }}</strong
+          ><span>{{ text('मकान', 'House') }}</span
+          ><strong>{{ selectedSlip.houseNo }}</strong
           ><span>EPIC</span><strong>{{ selectedSlip.epicNo || '-' }}</strong
-          ><span>{{ text('अनुभाग', 'Section') }}</span><strong>{{ sectionLabel(selectedSlip.sectionId) }}</strong>
+          ><span>{{ text('अनुभाग', 'Section') }}</span
+          ><strong>{{ sectionLabel(selectedSlip.sectionId) }}</strong>
         </div>
       </div>
       <footer>
-        <button class="cancel" (click)="closeSlip()">{{ text('बंद करें', 'Close') }}</button
-        ><button class="save" (click)="printSlip()">{{ text('पर्ची प्रिंट करें', 'Print Slip') }}</button>
+        <button class="cancel" (click)="closeSlip()">{{ text('बंद करें', 'Close') }}</button><button
+          class="save"
+          (click)="printSlip()"
+        >
+          {{ text('पर्ची प्रिंट करें', 'Print Slip') }}
+        </button>
       </footer>
     </section>
   </div>
@@ -661,20 +879,42 @@
       (click)="$event.stopPropagation()"
     >
       <header>
-        <h2 id="festival-modal-title">{{ text('त्योहार की शुभकामना • WhatsApp', 'Festival Greeting • WhatsApp') }}</h2>
-        <button type="button" [attr.aria-label]="text('त्योहार की शुभकामना बंद करें', 'Close festival greeting')" (click)="closeFestivalDraft()">
+        <h2 id="festival-modal-title">
+          {{ text('त्योहार की शुभकामना • WhatsApp', 'Festival Greeting • WhatsApp') }}
+        </h2>
+        <button
+          type="button"
+          [attr.aria-label]="text('त्योहार की शुभकामना बंद करें', 'Close festival greeting')"
+          (click)="closeFestivalDraft()"
+        >
           ×
         </button>
       </header>
       <div class="form-grid festival-draft-content">
         <div>
-          <strong>{{ text('केवल ड्राफ़्ट — WhatsApp संदेश भेजने की सुविधा जुड़ी नहीं है।', 'Draft only — WhatsApp delivery is not connected.') }}</strong>
+          <strong>{{
+            text(
+              'केवल ड्राफ़्ट — WhatsApp संदेश भेजने की सुविधा जुड़ी नहीं है।',
+              'Draft only — WhatsApp delivery is not connected.'
+            )
+          }}</strong>
           <p>
-            {{ text('कोई संदेश नहीं भेजा जाता और मतदाता सूची के रिकॉर्ड प्राप्तकर्ता के रूप में उपयोग नहीं होते। संदेश भेजने से पहले स्वीकृत WhatsApp Business बैकएंड जोड़ें।', 'No messages are sent and no voter-roll records are used as recipients. Connect an approved WhatsApp Business backend before sending.') }}
+            {{
+              text(
+                'कोई संदेश नहीं भेजा जाता और मतदाता सूची के रिकॉर्ड प्राप्तकर्ता के रूप में उपयोग नहीं होते। संदेश भेजने से पहले स्वीकृत WhatsApp Business बैकएंड जोड़ें।',
+                'No messages are sent and no voter-roll records are used as recipients. Connect an approved WhatsApp Business backend before sending.'
+              )
+            }}
           </p>
         </div>
         <p>
-          <strong>{{ text('प्राप्तकर्ता:', 'Recipients:') }}</strong> {{ text('0 सहमति-प्राप्त संपर्क सेट हैं। केवल स्पष्ट WhatsApp सहमति वाले स्वयं जोड़े गए संपर्क शामिल किए जा सकते हैं।', '0 opted-in contacts configured. Only manually added contacts with explicit WhatsApp consent may be included.') }}
+          <strong>{{ text('प्राप्तकर्ता:', 'Recipients:') }}</strong>
+          {{
+            text(
+              '0 सहमति-प्राप्त संपर्क सेट हैं। केवल स्पष्ट WhatsApp सहमति वाले स्वयं जोड़े गए संपर्क शामिल किए जा सकते हैं।',
+              '0 opted-in contacts configured. Only manually added contacts with explicit WhatsApp consent may be included.'
+            )
+          }}
         </p>
         <label>
           {{ text('त्योहार का नाम', 'Festival name') }}
@@ -697,8 +937,12 @@
         }
       </div>
       <footer>
-        <button class="cancel" type="button" (click)="closeFestivalDraft()">{{ text('बंद करें', 'Close') }}</button>
-        <button class="save" type="button" (click)="copyFestivalDraft()">{{ text('ड्राफ़्ट कॉपी करें', 'Copy draft') }}</button>
+        <button class="cancel" type="button" (click)="closeFestivalDraft()">
+          {{ text('बंद करें', 'Close') }}
+        </button>
+        <button class="save" type="button" (click)="copyFestivalDraft()">
+          {{ text('ड्राफ़्ट कॉपी करें', 'Copy draft') }}
+        </button>
         <button class="festival-send-disabled" type="button" disabled>
           {{ text('WhatsApp से भेजें', 'Send via WhatsApp') }}
         </button>
@@ -717,8 +961,15 @@
       (click)="$event.stopPropagation()"
     >
       <header>
-        <h2 id="whatsapp-greeting-title">{{ text('WhatsApp शुभकामना • ', 'WhatsApp Greeting • ') }}{{ text(greetingElector.nameHi, greetingElector.nameEn) }}</h2>
-          <button type="button" [attr.aria-label]="text('WhatsApp शुभकामना बंद करें', 'Close WhatsApp greeting')" (click)="closeHouseholdGreeting()">
+        <h2 id="whatsapp-greeting-title">
+          {{ text('WhatsApp शुभकामना • ', 'WhatsApp Greeting • ')
+          }}{{ text(greetingElector.nameHi, greetingElector.nameEn) }}
+        </h2>
+        <button
+          type="button"
+          [attr.aria-label]="text('WhatsApp शुभकामना बंद करें', 'Close WhatsApp greeting')"
+          (click)="closeHouseholdGreeting()"
+        >
           ×
         </button>
       </header>
@@ -728,7 +979,10 @@
         </p>
         <label>
           {{ text('त्योहार का नाम', 'Festival name') }}
-          <input [(ngModel)]="greetingFestival" [placeholder]="text('जैसे, दीपावली', 'e.g. Diwali')" />
+          <input
+            [(ngModel)]="greetingFestival"
+            [placeholder]="text('जैसे, दीपावली', 'e.g. Diwali')"
+          />
         </label>
         <label>
           {{ text('शुभकामना संदेश', 'Greeting message') }}
@@ -742,11 +996,21 @@
             [(ngModel)]="greetingOptIn"
           />
           <label class="form-check-label" for="whatsapp-consent">
-            {{ text('मैं पुष्टि करता/करती हूँ कि इस व्यक्ति ने WhatsApp शुभकामनाओं के लिए स्पष्ट सहमति दी है।', 'I confirm this person explicitly opted in to WhatsApp greetings.') }}
+            {{
+              text(
+                'मैं पुष्टि करता/करती हूँ कि इस व्यक्ति ने WhatsApp शुभकामनाओं के लिए स्पष्ट सहमति दी है।',
+                'I confirm this person explicitly opted in to WhatsApp greetings.'
+              )
+            }}
           </label>
         </div>
         <p>
-          {{ text('सहमति केवल इसी ब्राउज़र में सहेजी जाती है (एन्क्रिप्ट या सिंक नहीं होती)। WhatsApp में ड्राफ़्ट खुलेगा; उसे जाँचकर वहीं भेजें।', 'Consent is saved in this browser only (not encrypted or synced). WhatsApp opens with a draft; review it and press Send there.') }}
+          {{
+            text(
+              'सहमति केवल इसी ब्राउज़र में सहेजी जाती है (एन्क्रिप्ट या सिंक नहीं होती)। WhatsApp में ड्राफ़्ट खुलेगा; उसे जाँचकर वहीं भेजें।',
+              'Consent is saved in this browser only (not encrypted or synced). WhatsApp opens with a draft; review it and press Send there.'
+            )
+          }}
         </p>
         <div>
           <strong>{{ text('पूर्वावलोकन', 'Preview') }}</strong>
@@ -762,14 +1026,20 @@
             {{ text('सहेजी गई सहमति वापस लें', 'Revoke saved consent') }}
           </button>
         }
-        <button class="cancel" type="button" (click)="closeHouseholdGreeting()">{{ text('बंद करें', 'Close') }}</button>
+        <button class="cancel" type="button" (click)="closeHouseholdGreeting()">
+          {{ text('बंद करें', 'Close') }}
+        </button>
         <button
           class="save"
           type="button"
           [disabled]="!canOpenWhatsAppGreeting()"
           (click)="openWhatsAppGreeting()"
         >
-          {{ greetingConsentSaved ? text('WhatsApp खोलें', 'Open WhatsApp') : text('पुष्टि करें और WhatsApp खोलें', 'Confirm & open WhatsApp') }}
+          {{
+            greetingConsentSaved
+              ? text('WhatsApp खोलें', 'Open WhatsApp')
+              : text('पुष्टि करें और WhatsApp खोलें', 'Confirm & open WhatsApp')
+          }}
         </button>
       </footer>
     </section>

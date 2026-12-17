@@ -304,8 +304,7 @@ export class App {
       })
       .sort(
         (a, b) =>
-          a.partNumber.localeCompare(b.partNumber) ||
-          Number(a.sectionId) - Number(b.sectionId),
+          a.partNumber.localeCompare(b.partNumber) || Number(a.sectionId) - Number(b.sectionId),
       );
   });
 
@@ -468,10 +467,10 @@ export class App {
   protected canOpenWhatsAppGreeting(): boolean {
     return Boolean(
       this.greetingElector &&
-        this.normalizeWhatsAppPhone(this.greetingElector.mobileNo) &&
-        this.greetingOptIn &&
-        this.greetingFestival.trim() &&
-        this.greetingMessage.trim(),
+      this.normalizeWhatsAppPhone(this.greetingElector.mobileNo) &&
+      this.greetingOptIn &&
+      this.greetingFestival.trim() &&
+      this.greetingMessage.trim(),
     );
   }
 
@@ -507,10 +506,7 @@ export class App {
         : { phone, consentedAt: new Date().toISOString() };
     const updatedConsents = { ...this.savedGreetingConsents, [elector.id]: consent };
     try {
-      window.localStorage.setItem(
-        this.greetingConsentStorageKey,
-        JSON.stringify(updatedConsents),
-      );
+      window.localStorage.setItem(this.greetingConsentStorageKey, JSON.stringify(updatedConsents));
     } catch (error) {
       console.error('Unable to save WhatsApp consent in local storage.', error);
       this.greetingStatus = this.text(
@@ -546,10 +542,7 @@ export class App {
     const updatedConsents = { ...this.savedGreetingConsents };
     delete updatedConsents[elector.id];
     try {
-      window.localStorage.setItem(
-        this.greetingConsentStorageKey,
-        JSON.stringify(updatedConsents),
-      );
+      window.localStorage.setItem(this.greetingConsentStorageKey, JSON.stringify(updatedConsents));
     } catch (error) {
       console.error('Unable to revoke WhatsApp consent from local storage.', error);
       this.greetingStatus = this.text(
@@ -623,7 +616,10 @@ export class App {
           );
         }),
       ]);
-      this.festivalCopyStatus = this.text('ड्राफ़्ट क्लिपबोर्ड पर कॉपी हुआ।', 'Draft copied to clipboard.');
+      this.festivalCopyStatus = this.text(
+        'ड्राफ़्ट क्लिपबोर्ड पर कॉपी हुआ।',
+        'Draft copied to clipboard.',
+      );
     } catch (error) {
       console.error('Unable to copy festival greeting draft.', error);
       this.festivalCopyStatus = this.text(
@@ -826,7 +822,10 @@ export class App {
   }
 
   private normalizeEpic(value: string): string {
-    return value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return value
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '');
   }
 
   private normalizeHouseNo(value: string): string {
