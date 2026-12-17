@@ -771,6 +771,8 @@ export class App {
         return this.text('पिता', 'Father');
       case 'H':
         return this.text('पति', 'Husband');
+      case 'M':
+        return this.text('माता', 'Mother');
       default:
         return this.text('अन्य', 'Other');
     }
