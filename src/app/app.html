@@ -1,4 +1,7 @@
 <div class="app-page" [attr.lang]="language() === 'en' ? 'en' : 'hi'">
+  <a class="skip-link" href="#main-content">{{
+    text('मुख्य सामग्री पर जाएँ', 'Skip to main content')
+  }}</a>
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark"> </span
@@ -16,7 +19,7 @@
     </div> -->
   </header>
 
-  <main class="workspace">
+  <main class="workspace" id="main-content" tabindex="-1">
     <section class="hero">
       <div class="hero-intro">
         <div class="shield" aria-hidden="true">
@@ -306,16 +309,21 @@
 
       <div class="table-wrap">
         <table>
+          <caption class="visually-hidden">
+            {{
+              text('मतदाता सूची', 'Elector roll')
+            }}
+          </caption>
           <thead>
             <tr>
-              <th>{{ text('भाग / क्रम सं.', 'PART / S.NO') }}</th>
-              <th>{{ text('मकान संख्या', 'HOUSE NO.') }}</th>
-              <th>{{ text('मतदाता का नाम', 'ELECTOR NAME') }}</th>
-              <th>{{ text('संबंध / संबंधी', 'RELATION / RELATIVE') }}</th>
-              <th>{{ text('लिंग / आयु', 'GENDER / AGE') }}</th>
-              <th>{{ text('EPIC कार्ड संख्या', 'EPIC CARD NO') }}</th>
-              <th>{{ text('मतदान स्थिति', 'POLL STATUS') }}</th>
-              <th>{{ text('कार्य', 'ACTIONS') }}</th>
+              <th scope="col">{{ text('भाग / क्रम सं.', 'PART / S.NO') }}</th>
+              <th scope="col">{{ text('मकान संख्या', 'HOUSE NO.') }}</th>
+              <th scope="col">{{ text('मतदाता का नाम', 'ELECTOR NAME') }}</th>
+              <th scope="col">{{ text('संबंध / संबंधी', 'RELATION / RELATIVE') }}</th>
+              <th scope="col">{{ text('लिंग / आयु', 'GENDER / AGE') }}</th>
+              <th scope="col">{{ text('EPIC कार्ड संख्या', 'EPIC CARD NO') }}</th>
+              <th scope="col">{{ text('मतदान स्थिति', 'POLL STATUS') }}</th>
+              <th scope="col">{{ text('कार्य', 'ACTIONS') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -356,6 +364,9 @@
                 <td>
                   <select
                     class="status-select"
+                    [attr.aria-label]="
+                      text('मतदान स्थिति: ' + elector.nameHi, 'Voting status for ' + elector.nameEn)
+                    "
                     [ngModel]="pollStatusCategory(elector.status)"
                     (ngModelChange)="changePollStatus(elector, $event)"
                   >
@@ -529,17 +540,22 @@
         </header>
         <article class="audit-table">
           <table>
+            <caption class="visually-hidden">
+              {{
+                text('मतदाता सूची ऑडिट मिलान', 'Elector roll audit matches')
+              }}
+            </caption>
             <thead>
               <tr>
-                <th>{{ text('EPIC कार्ड संख्या', 'EPIC Card No') }}</th>
-                <th>{{ text('2003 सूची (भाग 158)', '2003 Roll (Part 158)') }}</th>
-                <th>
+                <th scope="col">{{ text('EPIC कार्ड संख्या', 'EPIC Card No') }}</th>
+                <th scope="col">{{ text('2003 सूची (भाग 158)', '2003 Roll (Part 158)') }}</th>
+                <th scope="col">
                   {{ text('2027 सूची (भाग', '2027 Roll (Part') }}
                   {{ activePart() === 'combined' ? '205/206' : activePart() }})
                 </th>
-                <th>{{ text('आयु वृद्धि', 'Age Progression') }}</th>
-                <th>{{ text('मकान परिवर्तन', 'House Migration') }}</th>
-                <th>{{ text('ऑडिट संकेत', 'Audit Flag') }}</th>
+                <th scope="col">{{ text('आयु वृद्धि', 'Age Progression') }}</th>
+                <th scope="col">{{ text('मकान परिवर्तन', 'House Migration') }}</th>
+                <th scope="col">{{ text('ऑडिट संकेत', 'Audit Flag') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -734,14 +750,23 @@
 
 @if (formOpen) {
   <div class="dialog-backdrop" (click)="closeForm()">
-    <section class="app-modal form-modal" (click)="$event.stopPropagation()">
+    <section
+      class="app-modal form-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="form-dialog-title"
+      tabindex="-1"
+      (keydown)="handleDialogKeydown($event, 'form')"
+      (click)="$event.stopPropagation()"
+    >
       <header>
-        <h2>{{ text('फॉर्म-6 • नया मतदाता पंजीकरण', 'Form-6 • New Elector Registration') }}</h2>
+        <h2 id="form-dialog-title">
+          {{ text('फॉर्म-6 • नया मतदाता पंजीकरण', 'Form-6 • New Elector Registration') }}
+        </h2>
         <button
           type="button"
-          [disabled]="true"
+          [attr.aria-label]="text('फॉर्म बंद करें', 'Close form')"
           (click)="closeForm()"
-          class="opacity-40 cursor-not-allowed"
         >
           ×
         </button>
@@ -796,15 +821,20 @@
             [(ngModel)]="formVoter.relativeNameHi"
             [placeholder]="text('उदा. रामप्रसाद', 'e.g., a relative name in Hindi')"
         /></label>
-        <label
-          >{{ text('लिंग और आयु (18+)', 'Gender & Age (18+)') }}
-          <div class="inline-fields">
+        <div class="inline-fields">
+          <label>
+            {{ text('लिंग', 'Gender') }}
             <select [(ngModel)]="formVoter.gender">
               <option value="M">{{ text('पुरुष', 'Male') }}</option>
               <option value="F">{{ text('महिला', 'Female') }}</option>
-              <option value="T">{{ text('तृतीय लिंग', 'Third Gender') }}</option></select
-            ><input type="number" min="18" max="120" [(ngModel)]="formVoter.age" /></div
-        ></label>
+              <option value="T">{{ text('तृतीय लिंग', 'Third Gender') }}</option>
+            </select>
+          </label>
+          <label>
+            {{ text('आयु (18+)', 'Age (18+)') }}
+            <input type="number" min="18" max="120" [(ngModel)]="formVoter.age" />
+          </label>
+        </div>
         <label
           >{{ text('EPIC कार्ड संख्या', 'EPIC Card No')
           }}<input [(ngModel)]="formVoter.epicNo" placeholder="e.g., RHV3400125"
@@ -827,10 +857,24 @@
 
 @if (slipOpen && selectedSlip) {
   <div class="dialog-backdrop" (click)="closeSlip()">
-    <section class="app-modal slip-modal" (click)="$event.stopPropagation()">
+    <section
+      class="app-modal slip-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="slip-dialog-title"
+      tabindex="-1"
+      (keydown)="handleDialogKeydown($event, 'slip')"
+      (click)="$event.stopPropagation()"
+    >
       <header>
-        <h2>{{ text('मतदाता पर्ची', 'Booth Slip') }}</h2>
-        <button (click)="closeSlip()">×</button>
+        <h2 id="slip-dialog-title">{{ text('मतदाता पर्ची', 'Booth Slip') }}</h2>
+        <button
+          type="button"
+          [attr.aria-label]="text('पर्ची बंद करें', 'Close booth slip')"
+          (click)="closeSlip()"
+        >
+          ×
+        </button>
       </header>
       <div class="slip">
         <div class="slip-header">{{ text('मतदाता पर्ची', 'Voter Slip') }}</div>
@@ -876,6 +920,8 @@
       role="dialog"
       aria-modal="true"
       aria-labelledby="festival-modal-title"
+      tabindex="-1"
+      (keydown)="handleDialogKeydown($event, 'festival')"
       (click)="$event.stopPropagation()"
     >
       <header>
@@ -958,6 +1004,8 @@
       role="dialog"
       aria-modal="true"
       aria-labelledby="whatsapp-greeting-title"
+      tabindex="-1"
+      (keydown)="handleDialogKeydown($event, 'greeting')"
       (click)="$event.stopPropagation()"
     >
       <header>

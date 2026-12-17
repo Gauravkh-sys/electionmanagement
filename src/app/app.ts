@@ -370,6 +370,7 @@ export class App {
   protected savedGreetingConsents: Record<string, WhatsAppConsent> = {};
   protected formPart: Elector['partNumber'] = '205';
   private readonly greetingConsentStorageKey = 'polling-station.whatsapp-consents.v1';
+  private dialogOpener: HTMLElement | null = null;
 
   protected formVoter = {
     houseNo: '',
@@ -416,13 +417,75 @@ export class App {
     this.activeTab.set(tab);
   }
 
+  protected handleDialogKeydown(
+    event: KeyboardEvent,
+    dialog: 'form' | 'slip' | 'festival' | 'greeting',
+  ): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (dialog === 'form') this.closeForm();
+      if (dialog === 'slip') this.closeSlip();
+      if (dialog === 'festival') this.closeFestivalDraft();
+      if (dialog === 'greeting') this.closeHouseholdGreeting();
+      return;
+    }
+
+    if (event.key !== 'Tab' || !(event.currentTarget instanceof HTMLElement)) return;
+    const dialogElement = event.currentTarget;
+    const focusableElements = [
+      ...dialogElement.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ].filter((element) => element.getClientRects().length > 0);
+    if (focusableElements.length === 0) {
+      event.preventDefault();
+      dialogElement.focus();
+      return;
+    }
+
+    const first = focusableElements[0];
+    const last = focusableElements[focusableElements.length - 1];
+    const activeElement = document.activeElement;
+    const activeElementIsFocusable =
+      activeElement instanceof HTMLElement && focusableElements.includes(activeElement);
+    if (event.shiftKey && (activeElement === first || !activeElementIsFocusable)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (activeElement === last || !activeElementIsFocusable)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  private captureDialogOpener(): void {
+    this.dialogOpener =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }
+
+  private focusDialog(): void {
+    window.setTimeout(() => {
+      document
+        .querySelector<HTMLElement>('.dialog-backdrop [role="dialog"] button:not([disabled])')
+        ?.focus();
+    });
+  }
+
+  private restoreDialogOpener(): void {
+    const opener = this.dialogOpener;
+    this.dialogOpener = null;
+    window.setTimeout(() => opener?.focus());
+  }
+
   protected openFestivalDraft(): void {
+    this.captureDialogOpener();
     this.festivalCopyStatus = '';
     this.festivalDraftOpen = true;
+    this.focusDialog();
   }
 
   protected closeFestivalDraft(): void {
     this.festivalDraftOpen = false;
+    this.restoreDialogOpener();
   }
 
   protected festivalPreview(): string {
@@ -436,6 +499,7 @@ export class App {
   }
 
   protected openHouseholdGreeting(elector: Elector): void {
+    this.captureDialogOpener();
     this.greetingStatus = '';
     this.savedGreetingConsents = this.readSavedGreetingConsents();
     this.greetingElector = elector;
@@ -446,11 +510,13 @@ export class App {
     const consent = this.savedGreetingConsents[elector.id];
     this.greetingConsentSaved = Boolean(phone && consent?.phone === phone);
     this.greetingOptIn = this.greetingConsentSaved;
+    this.focusDialog();
   }
 
   protected closeHouseholdGreeting(): void {
     this.greetingElector = null;
     this.greetingStatus = '';
+    this.restoreDialogOpener();
   }
 
   protected householdGreetingPreview(): string {
@@ -840,9 +906,11 @@ export class App {
   }
 
   protected openForm(): void {
+    this.captureDialogOpener();
     const activePart = this.activePart();
     this.formPart = activePart === 'combined' ? '205' : activePart;
     this.formOpen = true;
+    this.focusDialog();
   }
 
   protected setFormPart(value: string): void {
@@ -853,6 +921,7 @@ export class App {
 
   protected closeForm(): void {
     this.formOpen = false;
+    this.restoreDialogOpener();
   }
 
   protected saveNewVoter(): void {
@@ -904,13 +973,16 @@ export class App {
   }
 
   protected openSlip(elector: Elector): void {
+    this.captureDialogOpener();
     this.selectedSlip = elector;
     this.slipOpen = true;
+    this.focusDialog();
   }
 
   protected closeSlip(): void {
     this.slipOpen = false;
     this.selectedSlip = null;
+    this.restoreDialogOpener();
   }
 
   protected printSlip(): void {
