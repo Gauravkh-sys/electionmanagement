@@ -245,13 +245,21 @@
       <section class="filter-panel">
         <div class="filter-row">
           <label>
-            {{ text('नाम / संबंधी / EPIC / मकान खोजें', 'Search Name / Relative / EPIC / House') }}
+            {{ text('नाम / संबंधी / EPIC खोजें', 'Search Name / Relative / EPIC') }}
             <input
               [ngModel]="searchText()"
               (ngModelChange)="setSearch($event)"
               [placeholder]="
-                text('जैसे, गीता, गौरव, RHV1711340, 36...', 'e.g., Geeta, Gaurav, RHV1711340, 36...')
+                text('जैसे, गीता, गौरव, RHV1711340...', 'e.g., Geeta, Gaurav, RHV1711340...')
               "
+            />
+          </label>
+          <label>
+            {{ text('मकान संख्या खोजें', 'Search House No.') }}
+            <input
+              [ngModel]="houseSearchText()"
+              (ngModelChange)="setHouseSearch($event)"
+              [placeholder]="text('जैसे, 36, 36क', 'e.g., 36, 36A')"
             />
           </label>
           <label

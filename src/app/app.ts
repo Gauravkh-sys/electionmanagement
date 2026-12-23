@@ -87,6 +87,7 @@ export class App {
   protected readonly activePart = signal<ActivePart>('combined');
   protected readonly activeTab = signal<AppTab>('roll');
   protected readonly searchText = signal('');
+  protected readonly houseSearchText = signal('');
   protected readonly sectionFilter = signal('All');
   protected readonly genderFilter = signal('All');
   protected readonly ageFilter = signal('All');
@@ -144,6 +145,7 @@ export class App {
 
   protected readonly filteredElectors = computed(() => {
     const query = this.searchText().trim().toLowerCase();
+    const houseQuery = this.houseSearchText().trim().toLowerCase();
     let result = this.partElectors().filter((elector) => {
       const matchesQuery =
         !query ||
@@ -151,6 +153,7 @@ export class App {
         elector.nameEn.toLowerCase().includes(query) ||
         elector.epicNo.toLowerCase().includes(query) ||
         elector.houseNo.toLowerCase().includes(query);
+      const matchesHouse = !houseQuery || elector.houseNo.toLowerCase().includes(houseQuery);
       const matchesSection =
         this.sectionFilter() === 'All' || elector.sectionId === this.sectionFilter();
       const matchesGender = this.genderFilter() === 'All' || elector.gender === this.genderFilter();
@@ -162,15 +165,32 @@ export class App {
       if (this.ageFilter() === '30-49') matchesAge = elector.age >= 30 && elector.age <= 49;
       if (this.ageFilter() === '50-69') matchesAge = elector.age >= 50 && elector.age <= 69;
       if (this.ageFilter() === '70+') matchesAge = elector.age >= 70;
-      return matchesQuery && matchesSection && matchesGender && matchesStatus && matchesAge;
+      return (
+        matchesQuery &&
+        matchesHouse &&
+        matchesSection &&
+        matchesGender &&
+        matchesStatus &&
+        matchesAge
+      );
     });
 
-    result = [...result].sort((a, b) =>
-      this.sortMode() === 'house'
-        ? a.houseNo.localeCompare(b.houseNo, undefined, { numeric: true }) ||
+    result = [...result].sort((a, b) => {
+      if (houseQuery) {
+        const aIsExactHouse = a.houseNo.trim().toLowerCase() === houseQuery;
+        const bIsExactHouse = b.houseNo.trim().toLowerCase() === houseQuery;
+        if (aIsExactHouse !== bIsExactHouse) return aIsExactHouse ? -1 : 1;
+        return (
+          a.houseNo.localeCompare(b.houseNo, undefined, { numeric: true }) ||
+          b.age - a.age ||
           a.serialNo - b.serialNo
-        : a.serialNo - b.serialNo,
-    );
+        );
+      }
+      return this.sortMode() === 'house'
+        ? a.houseNo.localeCompare(b.houseNo, undefined, { numeric: true }) ||
+            a.serialNo - b.serialNo
+        : a.serialNo - b.serialNo;
+    });
     return result;
   });
 
@@ -702,6 +722,11 @@ export class App {
     this.currentPage.set(1);
   }
 
+  protected setHouseSearch(value: string): void {
+    this.houseSearchText.set(value);
+    this.currentPage.set(1);
+  }
+
   protected setSection(value: string): void {
     this.sectionFilter.set(value);
     this.currentPage.set(1);
@@ -1037,6 +1062,7 @@ export class App {
 
   protected resetFilters(): void {
     this.searchText.set('');
+    this.houseSearchText.set('');
     this.sectionFilter.set('All');
     this.genderFilter.set('All');
     this.ageFilter.set('All');
