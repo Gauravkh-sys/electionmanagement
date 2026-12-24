@@ -602,7 +602,7 @@ export const PART_206_ELECTORS: Elector[] = [
     serialNo: 36,
     houseNo: '56',
     nameHi: 'बन्दिेश्वरी उपाध्याय',
-    nameEn: 'Bandieshvari Upadhyay',
+    nameEn: 'Bindeshwari Upadhyay',
     relativeNameHi: 'बब्बन उपाध्याय',
     relativeNameEn: 'Babban Upadhyay',
     relation: 'F',

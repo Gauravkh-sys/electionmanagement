@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { LEGACY_2003_ELECTORS } from './data/audit-2003.data';
 import { PART_205_ELECTORS } from './data/part-205.data';
 import { PART_206_ELECTORS } from './data/part-206.data';
+import { ELECTION_CONFIG } from './core/constants/election.constants';
 import { Elector, Gender, VoterStatus } from './core/models/elector.model';
 import { ElectorAuditMatch, LegacyElectorRecord } from './core/models/audit.model';
 
@@ -36,6 +37,53 @@ const STATUS_FILTER_DEFAULT_STATUS: Record<Exclude<StatusFilter, 'all'>, VoterSt
   'BLO Verified': 'confirmed',
   'Absent/Shifted': 'shifted',
 };
+
+function getQualifyingDate(): Date {
+  const [day, month, year] = ELECTION_CONFIG.qualifyingDate.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function formatDateInput(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function shiftDateByYears(date: Date, years: number): Date {
+  const year = date.getFullYear() + years;
+  const month = date.getMonth();
+  const day = Math.min(date.getDate(), new Date(year, month + 1, 0).getDate());
+  return new Date(year, month, day);
+}
+
+const QUALIFYING_DATE = getQualifyingDate();
+
+function calculateAgeAtQualifyingDate(dateOfBirth: string): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateOfBirth);
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const birthDate = new Date(year, month - 1, day);
+  if (
+    birthDate.getFullYear() !== year ||
+    birthDate.getMonth() !== month - 1 ||
+    birthDate.getDate() !== day
+  ) {
+    return null;
+  }
+
+  let age = QUALIFYING_DATE.getFullYear() - year;
+  if (
+    QUALIFYING_DATE.getMonth() < month - 1 ||
+    (QUALIFYING_DATE.getMonth() === month - 1 && QUALIFYING_DATE.getDate() < day)
+  ) {
+    age -= 1;
+  }
+  return age;
+}
 
 interface HouseholdRow {
   key: string;
@@ -95,6 +143,9 @@ export class App {
   protected readonly sortMode = signal<SortMode>('serial');
   protected readonly currentPage = signal(1);
   protected readonly pageSize = 20;
+  protected readonly qualifyingDateLabel = ELECTION_CONFIG.qualifyingDate;
+  protected readonly qualifyingDateInput = formatDateInput(QUALIFYING_DATE);
+  protected readonly earliestBirthDate = formatDateInput(shiftDateByYears(QUALIFYING_DATE, -120));
 
   protected readonly electors = signal<Elector[]>(
     [...PART_205_ELECTORS, ...PART_206_ELECTORS].map((elector) => ({ ...elector })),
@@ -124,6 +175,14 @@ export class App {
       ? this.electors()
       : this.electors().filter((elector) => elector.partNumber === activePart);
   });
+
+  protected readonly combinedElectorCount = computed(() => this.electors().length);
+  protected readonly part205ElectorCount = computed(
+    () => this.electors().filter((elector) => elector.partNumber === '205').length,
+  );
+  protected readonly part206ElectorCount = computed(
+    () => this.electors().filter((elector) => elector.partNumber === '206').length,
+  );
 
   protected readonly maleCount = computed(
     () => this.partElectors().filter((elector) => elector.gender === 'M').length,
@@ -400,7 +459,7 @@ export class App {
     relativeNameHi: '',
     relativeNameEn: '',
     gender: 'M' as Gender,
-    age: 18,
+    dateOfBirth: '',
     epicNo: '',
   };
 
@@ -422,7 +481,7 @@ export class App {
     if (festivalMessageIsDefault) this.festivalMessage = DEFAULT_FESTIVAL_GREETING[language];
     if (greetingMessageIsDefault) this.greetingMessage = DEFAULT_FESTIVAL_GREETING[language];
     document.documentElement.lang = language === 'en' ? 'en' : 'hi';
-    document.title = this.text('मतदान केन्द्र प्रबन्धन', 'Polling Station Management');
+    document.title = this.text('मतदान केन्द्र जानकारी', 'Polling Station Information');
   }
 
   protected text(hindi: string, english: string): string {
@@ -949,12 +1008,68 @@ export class App {
     this.restoreDialogOpener();
   }
 
+  protected ageAtQualifyingDate(): number | null {
+    return calculateAgeAtQualifyingDate(this.formVoter.dateOfBirth);
+  }
+
+  protected isFormAgeEligible(): boolean {
+    const age = this.ageAtQualifyingDate();
+    return age !== null && age >= 18 && age <= 120;
+  }
+
+  protected formAgeMessage(): string {
+    if (!this.formVoter.dateOfBirth) {
+      return this.text(
+        `अर्हता तिथि ${this.qualifyingDateLabel} तक आयु 18 वर्ष या अधिक होनी चाहिए।`,
+        `Must be at least 18 on the qualifying date (${this.qualifyingDateLabel}).`,
+      );
+    }
+
+    const age = this.ageAtQualifyingDate();
+    if (age === null) {
+      return this.text('जन्म तिथि मान्य नहीं है।', 'Enter a valid date of birth.');
+    }
+    if (age < 18) {
+      return this.text(
+        `अर्हता तिथि तक आयु ${age} वर्ष होगी; कम से कम 18 वर्ष आवश्यक हैं।`,
+        `Age will be ${age} on the qualifying date; at least 18 is required.`,
+      );
+    }
+    if (age > 120) {
+      return this.text('अधिकतम आयु 120 वर्ष है।', 'Maximum age is 120 years.');
+    }
+    return this.text(
+      `अर्हता तिथि पर आयु ${age} वर्ष।`,
+      `Age on qualifying date: ${age}.`,
+    );
+  }
+
   protected saveNewVoter(): void {
     if (!this.formVoter.nameHi.trim() || !this.formVoter.nameEn.trim()) {
       this.saveMessage = this.text(
         'हिंदी और अंग्रेज़ी नाम आवश्यक हैं।',
         'Hindi and English names are required.',
       );
+      return;
+    }
+    if (!this.formVoter.dateOfBirth) {
+      this.saveMessage = this.text('जन्म तिथि आवश्यक है।', 'Date of birth is required.');
+      return;
+    }
+    const age = this.ageAtQualifyingDate();
+    if (age === null) {
+      this.saveMessage = this.text('जन्म तिथि मान्य नहीं है।', 'Enter a valid date of birth.');
+      return;
+    }
+    if (age < 18) {
+      this.saveMessage = this.text(
+        `अर्हता तिथि ${this.qualifyingDateLabel} तक आयु कम से कम 18 वर्ष होनी चाहिए।`,
+        `Voter must be at least 18 on the qualifying date (${this.qualifyingDateLabel}).`,
+      );
+      return;
+    }
+    if (age > 120) {
+      this.saveMessage = this.text('अधिकतम आयु 120 वर्ष है।', 'Maximum age is 120 years.');
       return;
     }
     this.saveSnapshot();
@@ -972,7 +1087,7 @@ export class App {
       relativeNameEn: this.formVoter.relativeNameEn,
       relation: this.formVoter.relation,
       gender: this.formVoter.gender,
-      age: Number(this.formVoter.age),
+      age,
       epicNo: this.formVoter.epicNo,
       sectionId: this.sectionFilter() === 'All' ? '1' : this.sectionFilter(),
       status: 'unverified',
@@ -988,7 +1103,7 @@ export class App {
       relativeNameHi: '',
       relativeNameEn: '',
       gender: 'M',
-      age: 18,
+      dateOfBirth: '',
       epicNo: '',
     };
     window.setTimeout(() => {

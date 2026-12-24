@@ -1,4 +1,4 @@
-# Polling Station Management
+# Polling Station Information/Management
 
 An Angular dashboard for managing polling-station elector records for Parts 205 and 206.
 
